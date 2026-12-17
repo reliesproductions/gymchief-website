@@ -255,7 +255,7 @@ body::after{content:'';position:fixed;inset:-60%;pointer-events:none;z-index:95;
 .lamps i.off{background:var(--line)!important;box-shadow:none!important}
 .done{display:inline-flex;align-items:center;gap:10px;margin-top:28px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);font:13px 'Geist Mono',monospace;color:var(--mute);opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
 .done.on{opacity:1;transform:none}
-.word{font-size:clamp(60px,19vw,320px);font-weight:600;letter-spacing:-.075em;line-height:.8;margin:90px 0 0;padding:0 .12em .06em;background:radial-gradient(circle at var(--mx,50%) var(--my,60%),rgb(var(--warm)) 0,color-mix(in srgb,var(--ink) 30%,transparent) 15%,var(--line) 36%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+.word{font-size:clamp(40px,calc((min(100vw,1180px) - 48px) / 4.4),300px);font-weight:600;letter-spacing:-.075em;line-height:.8;margin:90px 0 0;padding:0 .12em .06em;background:radial-gradient(circle at var(--mx,50%) var(--my,60%),rgb(var(--warm)) 0,color-mix(in srgb,var(--ink) 30%,transparent) 15%,var(--line) 36%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
 .foot{display:flex;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px;margin-top:34px;color:var(--mute);font-size:13px;text-align:left}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:90;background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:999px;font-size:14px;transition:opacity .3s,transform .3s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
