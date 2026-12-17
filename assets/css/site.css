@@ -322,3 +322,9 @@ body::after{content:'';position:fixed;inset:-60%;pointer-events:none;z-index:95;
 [data-theme=light] .pnext .nx-tag{color:inherit}
 .pnext .nx-amt{font-size:20px;font-weight:500;margin-bottom:14px;opacity:1}
 @media(max-width:760px){.pnext{grid-template-columns:1fr;padding:26px}}
+.pnext .nx-list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.pnext .nx-list li{display:grid;grid-template-columns:18px 1fr;column-gap:12px;row-gap:2px}
+.pnext .nx-list li::before{content:'';grid-row:1/3;width:18px;height:18px;margin-top:3px;border-radius:50%;border:1.5px dashed var(--acc)}
+.pnext .nx-list b{font-weight:500}
+.pnext .nx-list span{opacity:.72;font-size:15px}
+.pnext{align-items:start}.pnext .nx-r{align-self:center}
