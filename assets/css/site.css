@@ -313,3 +313,12 @@ body::after{content:'';position:fixed;inset:-60%;pointer-events:none;z-index:95;
 .tbl td:first-child{color:var(--ink);font-weight:500;width:28%}
 .pg .sitefoot{margin-top:70px}
 
+
+/* coming-next plan */
+.pnext{margin-top:16px;border:1px dashed var(--line);border-radius:30px;padding:30px 32px;display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:center}
+.pnext h3{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;font-weight:500;margin:6px 0 10px}
+.pnext p{margin:0;opacity:.8;max-width:58ch}
+.pnext .nx-tag{font:500 12px 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);opacity:1}
+[data-theme=light] .pnext .nx-tag{color:inherit}
+.pnext .nx-amt{font-size:20px;font-weight:500;margin-bottom:14px;opacity:1}
+@media(max-width:760px){.pnext{grid-template-columns:1fr;padding:26px}}
