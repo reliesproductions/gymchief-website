@@ -331,3 +331,49 @@ body::after{content:'';position:fixed;inset:-60%;pointer-events:none;z-index:95;
 .pnext .nx-list b{font-weight:500}
 .pnext .nx-list span{opacity:.72;font-size:15px}
 .pnext{align-items:start}.pnext .nx-r{align-self:center}
+
+/* ---------- information sections (19 Dec 2026 layout) ---------- */
+.strip{padding:10px 0 20px}
+.strip .facts{margin-top:0;justify-content:center}
+.sec{padding:110px 0}
+.sec.alt{background:var(--bg2)}
+.sec-h{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:end;margin-bottom:48px}
+.sec-h .eyebrow{grid-column:1/-1;margin-bottom:-26px}
+.narrow{max-width:860px}
+.narrow .sec-h{grid-template-columns:1fr}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ft{border:1px solid var(--line);border-radius:22px;background:var(--card);padding:26px}
+.ft h3{font-size:20px;letter-spacing:-.02em;margin:14px 0 8px}
+.ft p{margin:0;color:var(--mute);font-size:15px}
+.ftn{font:500 12px 'Geist Mono',monospace;color:var(--acc);letter-spacing:.1em}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.steps li{border:1px solid var(--line);border-radius:22px;background:var(--card);padding:26px}
+.steps span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--volt);color:var(--on);font-weight:600}
+.steps h3{font-size:20px;letter-spacing:-.02em;margin:18px 0 8px}
+.steps p{margin:0;color:var(--mute);font-size:15px}
+.fine{margin:22px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.an{margin:0;border:1px solid var(--line);border-radius:22px;background:var(--card);overflow:hidden}
+.an .a3{position:relative;background:#1C1D1F;aspect-ratio:1}
+.an .a3 img{width:100%;height:100%;display:block;object-fit:contain}
+.an .mk{position:absolute;right:9px;bottom:7px;font:700 11px/1 system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.an figcaption{padding:14px 16px 16px}
+.an figcaption b{display:block;font-weight:500;font-size:15px}
+.an figcaption small{color:var(--mute);font:12px 'Geist Mono',monospace}
+.diet{margin-top:14px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:28px}
+.diet h3{font-size:20px;letter-spacing:-.02em;margin:0 0 16px}
+.diet ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
+.diet li{color:var(--mute);font-size:15px;padding-left:18px;position:relative}
+.diet li::before{content:'';position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.pc .amt s{font-size:.42em;opacity:.55;font-weight:400;letter-spacing:-.02em;margin-right:6px}
+.faq{display:grid;gap:10px}
+.qa{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:0 22px}
+.qa summary{cursor:pointer;list-style:none;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:500}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:'+';font-size:22px;color:var(--mute);flex:none}
+.qa[open] summary::after{content:'−'}
+.qa p{margin:0 0 20px;color:var(--mute);font-size:15px}
+.end{padding-top:60px}
+.end .word{margin-top:0}
+@media(max-width:980px){.fgrid,.steps{grid-template-columns:1fr 1fr}.agrid{grid-template-columns:repeat(2,1fr)}.sec-h{grid-template-columns:1fr;gap:20px}.sec-h .eyebrow{margin-bottom:-6px}}
+@media(max-width:640px){.fgrid,.steps,.diet ul{grid-template-columns:1fr}.sec{padding:80px 0}}

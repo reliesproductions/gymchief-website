@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GymChief · Gym management app for India: members, fees, door and workouts</title>
-<meta name="description" content="Run your whole gym from one Android phone: members, fees and receipts, WhatsApp reminders, fingerprint door control, animated workouts and diet plans. 30 days free, then ₹290 a month.">
+<meta name="description" content="Run your whole gym from one Android phone: members, fees and receipts, WhatsApp reminders, fingerprint door control, workouts with 3D animations and diet plans. 30 days free, then ₹290 a month.">
 <link rel="canonical" href="https://gymchief.in/">
 <meta name="theme-color" content="#0A0A09">
 <meta property="og:type" content="website">
@@ -27,7 +27,7 @@
 var seen=!!location.hash;try{seen=seen||sessionStorage.getItem('gc-intro')==='1'}catch(e){}
 if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('loading')})();
 </script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261218">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261219">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"GymChief","url":"https://gymchief.in/","operatingSystem":"Android 8.0 or newer","applicationCategory":"BusinessApplication","description":"Gym management app for gym owners: members, fees and receipts, WhatsApp reminders, fingerprint door control, workout and diet plans.","inLanguage":["en","kn","hi","ml"],"offers":[{"@type":"Offer","price":"290","priceCurrency":"INR","description":"Monthly subscription after a 30-day free trial"},{"@type":"Offer","price":"2900","priceCurrency":"INR","description":"Yearly subscription after a 30-day free trial"}],"publisher":{"@type":"Organization","name":"RELIES PRODUCTIONS","email":"reliesproduction@gmail.com","url":"https://gymchief.in/"}}
 </script>
@@ -38,7 +38,7 @@ if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.ad
 
 <header class="nav">
   <a class="logo" href="/"><img src="/assets/img/icon-64.png" width="28" height="28" alt="">GymChief</a>
-  <nav aria-label="Sections"><a href="#fees">Fees</a><a href="#desk">Front desk</a><a href="#inside">Inside the app</a><a href="#moves">Workouts</a><a href="#price">Price</a><a href="/support/">Support</a></nav>
+  <nav aria-label="Sections"><a href="#features">Features</a><a href="#door">Door</a><a href="#workouts">Workouts &amp; diet</a><a href="#price">Price</a><a href="#faq">FAQ</a><a href="/support/">Support</a></nav>
   <div class="themes" role="radiogroup" aria-label="Colour theme">
     <button type="button" role="radio" data-t="black" aria-label="Black theme"><i style="background:#0A0A09"></i></button>
     <button type="button" role="radio" data-t="olive" aria-label="Olive theme"><i style="background:#1C2A19"></i></button>
@@ -51,134 +51,132 @@ if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.ad
 <section class="hero" id="hero">
   <div class="cone" id="cone"></div><div class="lamp"></div><div class="floorglow"></div>
   <div>
-    <p class="eyebrow c rv">Gym software for India · Android</p>
+    <p class="eyebrow c rv">Gym management app for India · Android</p>
     <h1><span class="ln"><span style="--d:0">Run your whole gym</span></span> <span class="ln"><span style="--d:1">from <em>one phone.</em></span></span></h1>
-    <p class="lead rv">Members, fees, the door and daily workouts in one app. GymChief gets the WhatsApp reminders ready, shows who still owes money, and lets in only the members you allow.</p>
-    <div class="cta rv"><a class="btn pri" href="#price">Try it free for 30 days</a><a class="btn" href="#inside">See it work</a></div>
-    <div class="live rv"><span class="dot"></span><span id="live">05:02 · <b>Ravi K.</b> came in</span></div>
+    <p class="lead rv">Members, fees, WhatsApp reminders, the fingerprint door, workouts and diet plans, in one simple app for gym owners.</p>
+    <div class="cta rv"><a class="btn pri" href="#price">Try it free for 30 days</a><a class="btn" href="#features">See what it does</a></div>
   </div>
   <div class="cue">Scroll</div>
 </section>
 
-<section class="dues sec-pin" id="fees" aria-labelledby="fees-h">
-  <div class="stick">
-    <div>
-      <p class="eyebrow">Fees</p>
-      <h2 id="fees-h">Unpaid fees get <em>smaller</em> every month.</h2>
-      <p class="lead">See who owes money the moment you open the app. Send the WhatsApp reminder before a plan ends, mark a payment in two taps, and block the door for anyone who still hasn't paid.</p>
-      <p class="note mono">EXAMPLE GYM · NOT REAL CUSTOMER DATA</p>
-    </div>
-    <div>
-      <div class="funnel" id="funnel" role="img" aria-label="Unpaid fees at an example gym: July ₹86,400, August ₹61,200, September ₹44,800, October ₹29,500, November ₹17,900, December ₹8,200."></div>
-      <div class="total" id="total"><span class="big">₹86,400 → ₹8,200</span><small>unpaid fees, July to December</small></div>
-    </div>
-  </div>
+<section class="strip" aria-label="At a glance">
+  <div class="wrap facts"><span><b>30 days</b> free to try</span><span><b>₹290</b> a month, early-bird</span><span><b>4 languages</b> English · ಕನ್ನಡ · हिन्दी · മലയാളം</span><span><b>Your data</b> stays on your phone</span></div>
 </section>
 
-<section class="desk sec-pin" id="desk" aria-labelledby="desk-h">
-  <div class="stick">
-    <canvas id="stars" aria-hidden="true"></canvas>
-    <div class="desk-h"><p class="eyebrow c">The front desk</p><h2 id="desk-h">Everything at the counter, <em>handled.</em></h2><p class="sub">Twelve jobs that used to need a register, a calculator and a phone full of chats.</p></div>
-    <div class="world" id="world"></div>
-    <div class="desk-n mono" id="deskn" aria-hidden="true">01 / 12</div>
-  </div>
-</section>
-
-<section class="inside" id="inside" aria-labelledby="in-h">
+<section class="sec" id="features" aria-labelledby="ft-h">
   <div class="wrap">
-    <div class="inside-h rv"><p class="eyebrow c">Inside the app</p><h2 id="in-h">Tap through it. <em>It works.</em></h2><p class="lead">A working model of GymChief's main screens, filled with an example gym. Use the buttons at the bottom of the phone. The panels around it change with what you do.</p></div>
-    <div class="lab">
-      <div class="col l">
-        <article class="pn" data-for="fees"><h3><span>Money in · December</span><span>Sample</span></h3><div class="v" id="pmv">₹1,76,800</div><svg class="spark" id="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gb2"><i id="pmb"></i></div><div class="s" id="pmg"></div></article>
-        <article class="pn" data-for="members"><h3><span>Plans ending this week</span><span id="pec">3</span></h3><ul class="plist" id="pend"></ul></article>
-      </div>
-      <div class="phonewrap">
-        <div class="phone"><div class="scr">
-          <div class="sbar mono"><span id="clock">09:41</span><span>Sample Gym</span></div>
-          <div class="view" id="view" role="tabpanel" aria-live="polite"></div>
-          <div class="tabs" role="tablist" aria-label="App screens">
-            <button type="button" role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>Home</button>
-            <button type="button" role="tab" data-tab="members" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16 14.4c2.3 0 4 1.3 4.6 3.9"/></svg>Members</button>
-            <button type="button" role="tab" data-tab="fees" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10M7 9h10M7 5c5 0 7 1.5 7 4s-2.5 4-7 4l7 6"/></svg>Fees</button>
-            <button type="button" role="tab" data-tab="door" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V4h9l3 1.5V20"/><path d="M4 20h16"/><circle cx="13" cy="12.5" r=".6" fill="currentColor"/></svg>Door</button>
-          </div>
-        </div></div>
-      </div>
-      <div class="col r">
-        <article class="pn" data-for="door"><h3><span>Door · live</span><span><span class="dot" style="display:inline-block;vertical-align:middle"></span></span></h3><ul class="dlog" id="dlog"></ul></article>
-        <article class="pn" data-for="home"><h3><span>Came in today · by hour</span><span id="phc">38</span></h3><svg class="hrs" id="hrs" viewBox="0 0 300 88" preserveAspectRatio="none" aria-hidden="true"></svg><div class="s" style="display:flex;justify-content:space-between;margin-top:6px"><span>5 am</span><span>Now</span></div></article>
-      </div>
+    <div class="sec-h rv"><p class="eyebrow">What it does</p><h2 id="ft-h">Everything at the counter, <em>in one app.</em></h2><p class="lead">The register, the calculator and the phone full of chats, replaced by one app that works in your language.</p></div>
+    <div class="fgrid">
+      <article class="ft rv"><span class="ftn mono">01</span><h3>Members and admissions</h3><p>Admit a member in one step with plan, fee, photo, height and weight. Find anyone by name, phone or member ID, and group them into batches like Morning or Ladies.</p></article>
+      <article class="ft rv"><span class="ftn mono">02</span><h3>Fees and receipts</h3><p>Record full or part payments by cash, UPI, card, bank or cheque. Receipts are made as PDF, and you always see who owes money and how much.</p></article>
+      <article class="ft rv"><span class="ftn mono">03</span><h3>WhatsApp reminders</h3><p>Fee-due, renewal and dues messages are written for you, with the member's name, plan, date and amount. You check each one and tap Send.</p></article>
+      <article class="ft rv"><span class="ftn mono">04</span><h3>Fingerprint door</h3><p>Connects to eSSL / ZKTeco fingerprint machines. When fees stay unpaid after the grace days you set, the software blocks entry by itself, and lets the member in again once they pay.</p></article>
+      <article class="ft rv"><span class="ftn mono">05</span><h3>Daily report</h3><p>Every evening at 9 PM: money collected today, new admissions, renewals and dues still pending.</p></article>
+      <article class="ft rv"><span class="ftn mono">06</span><h3>Personal training</h3><p>PT packages, sessions and trainer fees, kept separate from the gym fee and never charged twice.</p></article>
+      <article class="ft rv"><span class="ftn mono">07</span><h3>Workout plans</h3><p>80+ exercises with 3D animations. Make a plan once and send today's workout to a whole batch as a WhatsApp message or PDF.</p></article>
+      <article class="ft rv"><span class="ftn mono">08</span><h3>Diet plans</h3><p>Plans from everyday Indian food, including Karnataka and Kerala dishes, fitted to the member's goal, wake-up time and budget, with health notes.</p></article>
+      <article class="ft rv"><span class="ftn mono">09</span><h3>Backup and security</h3><p>Your records stay on your phone. Encrypted backup file, Google Drive backup if you switch it on, and an app lock with PIN or fingerprint.</p></article>
     </div>
   </div>
 </section>
 
-<section class="day" id="day" aria-labelledby="day-h">
+<section class="sec alt" id="door" aria-labelledby="dr-h">
   <div class="wrap">
-    <div class="day-h rv"><div><p class="eyebrow">One day at an example gym</p><h2 id="day-h">Every line is <em>someone walking in.</em></h2></div><p class="lead">With a fingerprint door machine connected, every entry is recorded, so you see the morning rush, the quiet afternoon and the evening crowd without counting anyone. Move along the chart to see each hour.</p></div>
-    <div class="bc" id="bc"><svg id="bcs" viewBox="0 0 1000 250" preserveAspectRatio="none" role="img" aria-label="Entries through the day at an example gym, from 5 am to 11 pm, with a morning rush and a bigger evening crowd."></svg><div class="scrub" id="scrub"><span id="scrubt"></span></div><div class="hours mono"><span>5 am</span><span>8 am</span><span>11 am</span><span>2 pm</span><span>5 pm</span><span>8 pm</span><span>11 pm</span></div></div>
-    <div class="stats" id="stats"></div>
-    <div class="facts"><span><b>30 days</b> free to try</span><span><b>₹290</b> a month after that</span><span><b>4 languages</b> English · हिन्दी · ಕನ್ನಡ · മലയാളം</span><span><b>1 phone</b> runs the whole gym</span><span><b>Your data</b> stays on your phone</span></div>
+    <div class="sec-h rv"><p class="eyebrow">Fingerprint door</p><h2 id="dr-h">No more chasing fees. <em>The door does it.</em></h2><p class="lead">Connect your eSSL / ZKTeco fingerprint machine once. After that, GymChief keeps it in step with who has paid.</p></div>
+    <ol class="steps">
+      <li class="rv"><span class="mono">1</span><h3>Connect the machine</h3><p>Link GymChief to your fingerprint machine over the gym's Wi-Fi, then add members' fingers from the app.</p></li>
+      <li class="rv"><span class="mono">2</span><h3>Set the grace days</h3><p>Choose how many days a member may still come in after their plan ends, for example 5 days.</p></li>
+      <li class="rv"><span class="mono">3</span><h3>The software does the rest</h3><p>Fees still unpaid after the grace days? Entry is blocked by itself. When the member pays, they are let in again.</p></li>
+    </ol>
+    <p class="fine rv">With internet at the gym you can also open the door and see who came in from anywhere. Machine models differ, so write to us with your model before you buy one.</p>
   </div>
 </section>
 
-<section class="moves" id="moves" aria-labelledby="mv-h">
+<section class="sec" id="workouts" aria-labelledby="wk-h">
   <div class="wrap">
-    <div class="mv-h rv"><div><p class="eyebrow">Workouts</p><h2 id="mv-h">Build today's plan. <em>Send it.</em></h2></div><p class="lead">Pick today's exercises and send the plan to a whole batch at once. These are the app's own 3D exercise animations, 80+ in the exercise library, each with the GymChief mark.</p></div>
-    <div class="grid8" id="grid8"></div>
-    <div class="planbar"><span id="plan">Tap exercises to build today's plan</span><button class="btn pri sm" id="send" type="button">Send to Morning batch</button></div>
+    <div class="sec-h rv"><p class="eyebrow">Workouts and diet</p><h2 id="wk-h">Show the exercise. <em>Plan the food.</em></h2><p class="lead">Over 80 exercises with 3D animations, the same ones you see in the app. Make a workout or diet plan once and send it to a member or a whole batch.</p></div>
+    <div class="agrid">
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/squat.webp" alt="Barbell squat 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Barbell squat</b><small>Quadriceps, glutes</small></figcaption></figure>
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/deadlift.webp" alt="Deadlift 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Deadlift</b><small>Lower back, glutes, hamstrings</small></figcaption></figure>
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/bench_press.webp" alt="Bench press 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Bench press</b><small>Chest, shoulders, triceps</small></figcaption></figure>
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/overhead_press.webp" alt="Overhead press 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Overhead press</b><small>Shoulders, triceps</small></figcaption></figure>
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/bent_over_row.webp" alt="Bent-over row 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Bent-over row</b><small>Middle back, lats, biceps</small></figcaption></figure>
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/lunge.webp" alt="Dumbbell lunge 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Dumbbell lunge</b><small>Quadriceps, glutes</small></figcaption></figure>
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/push_up.webp" alt="Push-up 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Push-up</b><small>Chest, shoulders, triceps</small></figcaption></figure>
+      <figure class="an rv"><div class="a3"><img src="/assets/anim/plank.webp" alt="Plank 3D animation" width="480" height="480" loading="lazy" decoding="async"><span class="mk" aria-hidden="true">GymChief</span></div><figcaption><b>Plank</b><small>Core</small></figcaption></figure>
+    </div>
+    <div class="diet rv">
+      <h3>Diet plans members can follow</h3>
+      <ul>
+        <li>Made from everyday Indian food, including Karnataka and Kerala dishes</li>
+        <li>Fitted to the member's goal, food type, wake-up time and budget</li>
+        <li>Calories and protein worked out for you</li>
+        <li>Health notes on every plan, for sugar, BP and allergies</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="start" aria-labelledby="st-h">
+  <div class="wrap">
+    <div class="sec-h rv"><p class="eyebrow">Getting started</p><h2 id="st-h">Ready in <em>three steps.</em></h2></div>
+    <ol class="steps">
+      <li class="rv"><span class="mono">1</span><h3>Install GymChief</h3><p>From Google Play on your Android phone. The first 30 days are free, with no payment details asked.</p></li>
+      <li class="rv"><span class="mono">2</span><h3>Add your gym</h3><p>Your gym's name, logo, membership plans and members. Members can also be imported from an Excel or CSV file.</p></li>
+      <li class="rv"><span class="mono">3</span><h3>Start using it</h3><p>Record fees, send reminders, connect the door and share plans. A user guide in all four languages is inside the app.</p></li>
+    </ol>
   </div>
 </section>
 
 <section class="price" id="price" aria-labelledby="pr-h">
   <div class="wrap">
-    <div class="rv"><p class="eyebrow">Price</p><h2 id="pr-h">30 days free. <em>Then one simple price.</em></h2><p class="lead" style="margin-top:22px">Every feature is in both plans. No payment details are asked for the trial. Prices are for India; Google Play shows the final price before you pay.</p></div>
+    <div class="rv"><p class="eyebrow">Price</p><h2 id="pr-h">30 days free. <em>Then one simple price.</em></h2><p class="lead" style="margin-top:22px">Every feature is in both plans. Early-bird price until 31 December 2026. Prices are for India; Google Play shows the final price before you pay.</p></div>
     <div class="pgrid">
-      <article class="pc rv"><h3><span>Monthly</span></h3><div class="amt">₹290<small> / month</small></div><p class="pnote">Renews every month. Cancel any time in Google Play.</p><a class="btn wide" href="mailto:reliesproduction@gmail.com?subject=GymChief%20early%20access">Get early access</a></article>
+      <article class="pc rv"><h3><span>Monthly</span><span>Early-bird</span></h3><div class="amt"><s>₹490</s> ₹290<small> / month</small></div><p class="pnote">Renews every month. Cancel any time in Google Play.</p><a class="btn wide" href="mailto:reliesproduction@gmail.com?subject=GymChief%20early%20access">Get early access</a></article>
       <article class="pc best rv"><h3><span>Yearly</span><span>2 months free</span></h3><div class="amt">₹2,900<small> / year</small></div><p class="pnote">About ₹242 a month, paid once a year.</p><a class="btn wide" href="mailto:reliesproduction@gmail.com?subject=GymChief%20early%20access">Get early access</a></article>
     </div>
-    <article class="pnext rv" aria-labelledby="nx-h">
-      <div class="nx-l"><p class="nx-tag">Coming next</p><h3 id="nx-h">Auto WhatsApp plan</h3><p>GymChief sends the messages by itself, through WhatsApp's official business service, and tells you every evening how the day went.</p>
-        <ul class="nx-list">
-          <li><b>Reminders go out by themselves</b><span>Fee due, renewal and dues messages at the time you set. No tapping Send for each member.</span></li>
-          <li><b>Receipts and wishes</b><span>Payment receipts right after you collect a fee, and birthday wishes in the morning.</span></li>
-          <li><b>Your daily report on WhatsApp</b><span>Money collected today (cash and UPI), new admissions, renewals, dues still pending, who came in and whose plan ends this week.</span></li>
-        </ul></div>
-      <div class="nx-r"><p class="nx-amt">Price coming soon</p><a class="btn wide" href="mailto:reliesproduction@gmail.com?subject=GymChief%20Auto%20WhatsApp%20plan">Tell me when it's ready</a></div>
-    </article>
     <div class="incl rv"><h3>Included in both plans</h3><ul>
       <li>Members, admissions and membership plans</li>
-      <li>Fees, part payments and receipts: cash, UPI, card, bank or cheque</li>
-      <li>WhatsApp reminders, ready to send with one tap</li>
+      <li>Fees, part payments and PDF receipts</li>
+      <li>WhatsApp reminders, ready to send</li>
+      <li>Fingerprint door control (eSSL / ZKTeco)</li>
+      <li>Daily report every evening</li>
       <li>Personal training packages and sessions</li>
-      <li>3D exercise animations and workout plans</li>
-      <li>Diet plans with everyday Indian food, with health notes for sugar, BP and allergies</li>
+      <li>Workout plans with 3D exercise animations</li>
+      <li>Diet plans with Indian food and health notes</li>
       <li>Weight progress, and reports as PDF or CSV</li>
-      <li>Fingerprint door control with an eSSL / ZKTeco machine: entry is blocked by itself when fees stay unpaid after the grace days</li>
-      <li>A daily report every evening: money collected, admissions, renewals and dues</li>
-      <li>Encrypted backup file, and Google Drive backup if you switch it on</li>
-      <li>App lock with a PIN and fingerprint</li>
-      <li>English, ಕನ್ನಡ, हिन्दी and മലയാളം, in light or dark</li>
+      <li>Backup to a file or Google Drive, app lock</li>
     </ul></div>
     <p class="soon rv">GymChief is being tested on Google Play and opens to every gym soon. Email <a href="mailto:reliesproduction@gmail.com?subject=GymChief%20early%20access">reliesproduction@gmail.com</a> and we'll add you to early access.</p>
   </div>
 </section>
 
-<section class="end" id="end" aria-labelledby="end-h">
+<section class="sec" id="faq" aria-labelledby="fq-h">
+  <div class="wrap narrow">
+    <div class="sec-h rv"><p class="eyebrow">Questions</p><h2 id="fq-h">Good to <em>know.</em></h2></div>
+    <div class="faq rv">
+      <details class="qa"><summary>Which phones does GymChief work on?</summary><p>Android phones with Android 8.0 or newer. An iPhone version is coming.</p></details>
+      <details class="qa"><summary>Where are my members and payments kept?</summary><p>On your own phone. Nothing is sent to us. You can keep an encrypted backup file and, if you switch it on, a copy in your own Google Drive.</p></details>
+      <details class="qa"><summary>Does GymChief send WhatsApp messages by itself?</summary><p>No. It opens WhatsApp with the message ready, with the member's name, plan, date and amount filled in. You check it and tap Send.</p></details>
+      <details class="qa"><summary>Which door machines work with GymChief?</summary><p>eSSL / ZKTeco fingerprint machines on your gym's Wi-Fi. Models differ, so write to us with your machine's model before you buy one.</p></details>
+      <details class="qa"><summary>Which languages does the app speak?</summary><p>English, ಕನ್ನಡ, हिन्दी and മലയാളം. You can change the language at any time, and member messages go out in the language you choose.</p></details>
+      <details class="qa"><summary>Is the diet plan medical advice?</summary><p>No. Diet plans are a general guide. Every plan carries health notes: anyone with diabetes, BP, kidney, heart or thyroid problems, who is pregnant or takes regular medicines should ask their doctor first.</p></details>
+    </div>
+    <p class="soon rv">More answers on the <a href="/support/">Support page</a>. Something else? Email <a href="mailto:reliesproduction@gmail.com">reliesproduction@gmail.com</a>.</p>
+  </div>
+</section>
+
+<section class="end" id="end" aria-label="GymChief">
   <div class="wrap">
-    <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <h2 id="end-h">Lights off at 23:00. <em>Backup done.</em></h2>
-    <div class="done" id="done"><span class="dot"></span>23:00 · All members and payments saved to Google Drive</div>
     <div class="word" id="word" aria-hidden="true">GymChief</div>
     <footer class="sitefoot">
       <div><b>GymChief</b> by RELIES PRODUCTIONS, Karnataka, India<br><a href="mailto:reliesproduction@gmail.com">reliesproduction@gmail.com</a></div>
       <nav aria-label="Footer"><a href="/support/">Support</a><a href="/privacy/">Privacy policy</a><a href="#price">Price</a></nav>
-      <p>Names and numbers on this page are an example gym, not real customer data. WhatsApp is a trademark of its owner; GymChief is not affiliated with or endorsed by WhatsApp. © 2026 RELIES PRODUCTIONS.</p>
+      <p>WhatsApp is a trademark of its owner; GymChief is not affiliated with or endorsed by WhatsApp. © 2026 RELIES PRODUCTIONS.</p>
     </footer>
   </div>
 </section>
 </main>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/js/exercises.js"></script>
-<script src="/assets/js/home.js?v=20261218"></script>
+<script src="/assets/js/home.js?v=20261219"></script>
 </body>
 </html>
