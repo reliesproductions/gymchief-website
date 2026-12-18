@@ -490,8 +490,9 @@ function fig(cv, e, t) {
 }
 for (const k in APP_EX) { const e = APP_EX[k]; e.a = parseAnim(e.a); e.focus = focusOf(e.c, e.m); }
 const ORDER = Object.keys(APP_EX), picked = new Set();
-$('grid8').innerHTML = ORDER.map(k => `<button class="mv rv" type="button" data-ex="${k}" aria-pressed="false"><canvas aria-hidden="true"></canvas><span class="cap"><span><b>${esc(APP_EX[k].n)}</b><small>${esc(APP_EX[k].m)}</small></span><span class="plus" aria-hidden="true">+</span></span></button>`).join('');
-const scenes = [...document.querySelectorAll('.mv')].map(b => ({cv: b.querySelector('canvas'), e: APP_EX[b.dataset.ex], on: false, el: b}));
+// The app's 3D animations (app assets/anim3d, same files), with the GymChief mark the app puts on every animation.
+$('grid8').innerHTML = ORDER.map(k => `<button class="mv rv" type="button" data-ex="${k}" aria-pressed="false"><span class="a3"><img src="/assets/anim/${k}.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><i class="mk" aria-hidden="true">GymChief</i></span><span class="cap"><span><b>${esc(APP_EX[k].n)}</b><small>${esc(APP_EX[k].m)}</small></span><span class="plus" aria-hidden="true">+</span></span></button>`).join('');
+const scenes = []; // the 3D animations play by themselves; the old drawn figures are no longer shown
 function drawStill() { for (const s of scenes) fig(s.cv, s.e, s.e.a.cycle ? .4 : .5); }
 $('grid8').addEventListener('click', e => {
   const b = e.target.closest('.mv'); if (!b) return;

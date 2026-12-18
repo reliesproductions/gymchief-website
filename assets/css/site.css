@@ -221,6 +221,9 @@ body::after{content:'';position:fixed;inset:-60%;pointer-events:none;z-index:95;
 .mv{border:1px solid var(--line);border-radius:22px;background:var(--card);padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s,transform .3s}
 .mv:hover{transform:translateY(-3px)}
 .mv canvas{width:100%;height:240px;display:block}
+.mv .a3{position:relative;display:block;margin:10px 10px 8px;border-radius:14px;overflow:hidden;background:#1C1D1F;aspect-ratio:1}
+.mv .a3 img{width:100%;height:100%;display:block;object-fit:contain}
+.mv .mk{position:absolute;right:8px;bottom:6px;font:700 11px/1 system-ui,sans-serif;font-style:normal;color:rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .mv .cap{padding:4px 16px 16px;display:flex;justify-content:space-between;align-items:end;gap:10px}
 .mv .cap b{font-weight:500;display:block;font-size:15px}.mv .cap small{color:var(--mute);font:12px 'Geist Mono',monospace}
 .mv .plus{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;font-size:18px;line-height:1;transition:background-color .25s}
