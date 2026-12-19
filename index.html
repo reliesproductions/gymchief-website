@@ -24,17 +24,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400..500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
 <script>
 (function(){var r=document.documentElement;r.classList.add('js');try{var t=localStorage.getItem('gc-theme');if(t)r.dataset.theme=t}catch(e){}
-var seen=!!location.hash;try{seen=seen||sessionStorage.getItem('gc-intro')==='1'}catch(e){}
-if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('loading')})();
+var seen=!!location.hash;try{seen=seen||localStorage.getItem('gc-intro')==='2'}catch(e){}
+if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('loading');
+var tall=innerWidth<600&&innerHeight>innerWidth,n=tall?'tall':'wide';window.GYM={w:tall?500:1920,h:tall?1000:1080,hor:tall?285:345,img:[1,2,3].map(function(i){var m=new Image();m.decoding='async';m.src='/assets/intro/gym-'+n+'-'+i+'.webp';m.decode&&m.decode().catch(function(){});return m})};
+setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},6000)}})();
 </script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261219b">
+<link rel="stylesheet" href="/assets/css/site.css?v=intro3">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"GymChief","url":"https://gymchief.in/","operatingSystem":"Android 8.0 or newer","applicationCategory":"BusinessApplication","description":"Gym management app for gym owners: members, fees and receipts, WhatsApp reminders, fingerprint door control, workout and diet plans.","inLanguage":["en","kn","hi","ml"],"offers":[{"@type":"Offer","price":"290","priceCurrency":"INR","description":"Monthly subscription after a 30-day free trial"},{"@type":"Offer","price":"2900","priceCurrency":"INR","description":"Yearly subscription after a 30-day free trial"}],"publisher":{"@type":"Organization","name":"RELIES PRODUCTIONS","email":"reliesproduction@gmail.com","url":"https://gymchief.in/"}}
 </script>
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
-<div id="ld"><canvas id="lc" aria-hidden="true"></canvas><div class="ld-meta">GymChief · <span id="ldt">04:58</span> · Opening the gym</div><button class="ld-skip" id="skip" type="button">Skip intro</button><div class="ld-pc" aria-hidden="true"><span id="ldp">0</span>%</div></div>
+<div id="ld"><canvas id="lc" aria-hidden="true"></canvas><div class="ld-meta" aria-hidden="true">GymChief · 05:00</div><button class="ld-skip" id="skip" type="button">Skip intro</button><div class="ld-say" id="say" aria-hidden="true"></div></div>
 
 <header class="nav">
   <a class="logo" href="/"><img src="/assets/img/icon-64.png" width="28" height="28" alt="">GymChief</a>
@@ -175,6 +177,6 @@ if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.ad
   </div>
 </section>
 </main>
-<script src="/assets/js/home.js?v=20261219"></script>
+<script src="/assets/js/home.js?v=intro3"></script>
 </body>
 </html>

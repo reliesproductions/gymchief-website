@@ -45,13 +45,15 @@ body::after{content:'';position:fixed;inset:-60%;pointer-events:none;z-index:95;
 @media(max-width:480px){.nav .btn.sm{display:none}}
 
 /* opening: lights on */
-#ld{display:none;position:fixed;inset:0;z-index:100;background:#050504;color:#F3F2EC;transition:transform 1.05s cubic-bezier(.76,0,.24,1)}
+#ld{display:none;position:fixed;inset:0;z-index:100;background:#050504;color:#F3F2EC;transition:opacity .55s ease}
 .loading #ld,#ld.out{display:block}
-#ld.out{transform:translateY(-100%)}
-#ld::after{content:'';position:absolute;left:0;right:0;top:100%;height:140px;background:linear-gradient(180deg,rgba(210,242,75,.42),rgba(210,242,75,0));filter:blur(8px);pointer-events:none}
+#ld.out{opacity:0;pointer-events:none}
 #ld canvas{position:absolute;inset:0;width:100%;height:100%}
 .ld-meta{position:absolute;left:28px;top:26px;font:500 12px 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,242,236,.62)}
-.ld-pc{position:absolute;right:30px;bottom:10px;font:italic 400 clamp(84px,13vw,180px)/1 'Instrument Serif',serif;letter-spacing:-.03em}
+.ld-say{position:absolute;left:0;right:0;bottom:clamp(76px,11vh,120px);text-align:center;font:italic 400 clamp(46px,7vw,96px)/1 'Instrument Serif',serif;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.ld-say span{display:inline-block;animation:say .4s cubic-bezier(.2,.8,.2,1)}
+.ld-say .ok{color:rgb(210,242,75)}
+@keyframes say{from{opacity:0;transform:translateY(.25em)}}
 .ld-skip{position:absolute;left:20px;bottom:22px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:none;color:rgba(243,242,236,.75);font-size:13px}
 
 /* hero */
