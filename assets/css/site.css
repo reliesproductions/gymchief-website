@@ -379,3 +379,19 @@ body::after{content:'';position:fixed;inset:-60%;pointer-events:none;z-index:95;
 .end .word{margin-top:0}
 @media(max-width:980px){.fgrid,.steps{grid-template-columns:1fr 1fr}.agrid{grid-template-columns:repeat(2,1fr)}.sec-h{grid-template-columns:1fr;gap:20px}.sec-h .eyebrow{margin-bottom:-6px}}
 @media(max-width:640px){.fgrid,.steps,.diet ul{grid-template-columns:1fr}.sec{padding:80px 0}}
+/* contact */
+.btn.chat{border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--ink);white-space:nowrap}.btn.chat svg{color:var(--acc);flex:none}
+.nav nav a{white-space:nowrap}
+.cgrid{display:grid;max-width:460px}
+.cc{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:26px;text-decoration:none;color:var(--ink);transition:opacity 1s,transform .3s,border-color .2s;min-width:0}
+.cc small{font:500 12px 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.cc b{font-size:24px;letter-spacing:-.02em;font-weight:600;margin-top:10px}
+.cc span{color:var(--mute);font-size:16px;overflow-wrap:anywhere}
+.cc:hover{border-color:var(--acc)}
+.cc.main{background:var(--volt);color:var(--on);border-color:transparent}.cc.main small,.cc.main span{color:var(--on)}
+.steps p a{color:var(--acc)}
+@media(max-width:1120px){.nav nav a{padding:0 9px}}
+@media(max-width:480px){.nav .btn.sm.chat{display:inline-flex;padding:0 14px}}
+@media(max-width:400px){.nav .btn.sm.chat{width:44px;padding:0}.nav .btn.sm.chat span{display:none}}
+.heroc{display:none}
+@media(max-width:480px){.hero .heroc{display:inline-flex}}
