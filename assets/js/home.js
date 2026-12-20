@@ -236,6 +236,10 @@ if (word) $('end').addEventListener('pointermove', e => { const r = word.getBoun
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), {threshold: .12});
 document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
+/* ---------- play the opening again (footer) ---------- */
+const again = $('again');
+if (again && !reduce) { again.hidden = false; again.addEventListener('click', () => { try { localStorage.removeItem('gc-intro'); } catch (e) {} history.scrollRestoration = 'manual'; scrollTo(0, 0); if (location.hash) location.href = '/'; else location.reload(); }); }
+
 /* ---------- start ---------- */
 setTheme(root.dataset.theme || 'black', false);
 opening();
