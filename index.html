@@ -29,7 +29,7 @@ if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.a
 var tall=innerWidth<600&&innerHeight>innerWidth,n=tall?'tall':'wide';window.GYM={w:tall?500:1920,h:tall?1000:1080,hor:tall?285:345,img:[1,2,3].map(function(i){var m=new Image();m.decoding='async';m.src='/assets/intro/gym-'+n+'-'+i+'.webp?v=2';m.decode&&m.decode().catch(function(){});return m})};
 setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},6000)}})();
 </script>
-<link rel="stylesheet" href="/assets/css/site.css?v=again1">
+<link rel="stylesheet" href="/assets/css/site.css?v=again2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"GymChief","url":"https://gymchief.in/","operatingSystem":"Android 8.0 or newer","applicationCategory":"BusinessApplication","description":"Gym management app for gym owners: members, fees and receipts, WhatsApp reminders, fingerprint door control, workout and diet plans.","inLanguage":["en","kn","hi","ml"],"offers":[{"@type":"Offer","price":"290","priceCurrency":"INR","description":"Monthly subscription after a 30-day free trial"},{"@type":"Offer","price":"2900","priceCurrency":"INR","description":"Yearly subscription after a 30-day free trial"}],"publisher":{"@type":"Organization","name":"RELIES PRODUCTIONS","email":"reliesproduction@gmail.com","url":"https://gymchief.in/"}}
 </script>
@@ -52,6 +52,7 @@ setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},60
 
 <main id="top">
 <section class="hero" id="hero">
+  <button class="again" id="again" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4"/><path d="M3.5 3.6v4.8h4.8"/></svg>Replay<span>&nbsp;intro</span></button>
   <div class="cone" id="cone"></div><div class="lamp"></div><div class="floorglow"></div>
   <div>
     <p class="eyebrow c rv">Gym management app for India · Android</p>
@@ -195,12 +196,12 @@ setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},60
     <div class="word" id="word" aria-hidden="true">GymChief</div>
     <footer class="sitefoot">
       <div><b>GymChief</b> by RELIES PRODUCTIONS, Karnataka, India<br><a href="https://wa.me/919900387620?text=Hi%20GymChief%20team%2C%20I%20want%20to%20start%20the%2030%20days%20free%20trial%20for%20my%20gym.%0A%0AGym%20name%3A%20%0ACity%3A%20%0A%0APlease%20help%20me%20set%20it%20up." target="_blank" rel="noopener">Chat with us on WhatsApp</a> · <a href="mailto:reliesproduction@gmail.com">reliesproduction@gmail.com</a></div>
-      <nav aria-label="Footer"><a href="#contact">Contact us</a><a href="/support/">Support</a><a href="/privacy/">Privacy policy</a><a href="#price">Price</a><button class="again" id="again" type="button" hidden>Play the opening again</button></nav>
+      <nav aria-label="Footer"><a href="#contact">Contact us</a><a href="/support/">Support</a><a href="/privacy/">Privacy policy</a><a href="#price">Price</a></nav>
       <p>WhatsApp is a trademark of its owner; GymChief is not affiliated with or endorsed by WhatsApp. © 2026 RELIES PRODUCTIONS.</p>
     </footer>
   </div>
 </section>
 </main>
-<script src="/assets/js/home.js?v=again1"></script>
+<script src="/assets/js/home.js?v=again2"></script>
 </body>
 </html>
