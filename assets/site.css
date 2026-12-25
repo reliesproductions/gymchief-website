@@ -97,23 +97,38 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 .mat .fine{font-size:.875rem}
 .acts .chat{width:54px;padding:3px 0 0;flex:none}.acts .chat span{display:none}
 .finger{position:absolute;left:0;top:0;width:var(--fb,52px);height:var(--fb,52px);margin:calc(var(--fb,52px)/-2) 0 0 calc(var(--fb,52px)/-2);display:grid;justify-items:center;align-content:center}
-.finger i{width:var(--rg,22px);height:var(--rg,22px);border-radius:50%;box-shadow:0 0 0 2px var(--lime);animation:ring 2.6s infinite}
-.finger span{position:absolute;top:100%;font-size:clamp(.75rem,calc(var(--fb,52px)*.17),1rem);line-height:1.1;font-weight:650;margin-top:1px;white-space:nowrap;text-shadow:0 1px 6px #000;font-variant-numeric:tabular-nums}
+.finger i{width:var(--rg,22px);height:var(--rg,22px);border-radius:50%;box-shadow:0 0 0 2px var(--lime);animation:ring 1.7s infinite}
+/* the words "Walk in" are a real button: filled, with a wave around it and a small nod, on phones and on computers. --dx keeps it inside a narrow screen */
+.finger span{position:absolute;top:calc(100% + 1px);translate:var(--dx,0px);min-width:4.7em;padding:.62em .8em .5em;border-radius:99px;background:var(--lime);color:var(--ink);text-align:center;font-size:clamp(.9375rem,calc(var(--fb,52px)*.21),1.25rem);line-height:1;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:nod 1.7s ease-in-out infinite}
+.finger span::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--lime);pointer-events:none;animation:pill 1.7s ease-out infinite}
+.finger.go span::before,.finger.go span{animation:none}.finger.go span::before{opacity:0}
+.finger:active span{scale:.95}
+@media (max-width:386px){ .finger span{white-space:normal;width:min-content;min-width:3.5em;padding:.55em .5em .42em;border-radius:15px} }   /* small phones: two lines, so the headline on the door stays free */
+@media (min-width:1000px){ .finger span{top:calc(100% + 6px);font-size:clamp(1.25rem,calc(var(--fb,52px)*.27),1.75rem)} }
+@media (hover:hover){ .finger:hover span{background:#E4FF6B} }
+@keyframes pill{0%{transform:none;opacity:.9}75%,100%{transform:scale(1.28,1.7);opacity:0}}
+@keyframes nod{0%,100%{transform:none}50%{transform:translateY(-4px)}}
 .finger.go i{background:var(--lime);animation:none;box-shadow:0 0 34px 12px rgba(210,242,75,.6)}
 /* while the pictures arrive, the ring of the machine fills; when it is full the doors open */
 .finger.load i{position:relative;animation:none;box-shadow:0 0 0 2px rgba(210,242,75,.26)}
 .finger.load i::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--lime) calc(var(--load,0)*360deg),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.4px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.4px))}
-@keyframes ring{0%{box-shadow:0 0 0 1.5px var(--lime),0 0 0 2px rgba(210,242,75,.55)}70%,100%{box-shadow:0 0 0 1.5px var(--lime),0 0 0 17px rgba(210,242,75,0)}}
+@keyframes ring{0%{box-shadow:0 0 0 2.5px var(--lime),0 0 0 3px rgba(210,242,75,.8)}70%,100%{box-shadow:0 0 0 2.5px var(--lime),0 0 0 26px rgba(210,242,75,0)}}
 
 .say{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--under) + 30px);opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .32s,transform .5s var(--out),visibility 0s .32s}
 .say.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .6s var(--out),visibility 0s}
 .say h2{font-size:clamp(2.6rem,min(13.6vw,17vh),7.6rem)}
-/* the page has walked in by itself and stands beside the athlete: one quiet arrow says that it goes on */
-.onward{position:absolute;right:var(--pad);bottom:calc(var(--under) + 30px);width:54px;padding:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
-.onward.on{opacity:1;visibility:visible;transition:opacity .7s 1.2s,visibility 0s 1.2s}
-.onward svg{margin:0;color:var(--lime);animation:onward 1.9s ease-in-out infinite}
-@keyframes onward{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
-.say[data-a='87'] p{padding-right:74px}
+.onward{position:absolute;right:var(--pad);bottom:calc(var(--under) + 10px);z-index:5;width:68px;height:68px;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:50%;background:var(--lime);color:var(--ink);font-weight:750;font-size:1rem;line-height:1;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s,background-color .25s,color .25s}
+/* "Next": filled, with a wave around it, so that everybody sees that it can be tapped */
+.onward.on{opacity:1;visibility:visible;transition:opacity .5s .3s,visibility 0s .3s,background-color .25s,color .25s}
+.onward::before{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3px var(--lime);animation:wave 1.7s ease-out infinite}
+.onward.dark{background:var(--ink);color:var(--lime)}.onward.dark::before{box-shadow:0 0 0 3px var(--ink)}
+.onward svg{width:24px;height:24px;animation:onward 1.1s ease-in-out infinite}
+.onward:active{scale:.94}
+@media (min-width:1000px){ .onward{bottom:calc(var(--under) + 28px)} }
+@media (min-width:1000px) and (max-width:1300px){ .onward{bottom:calc(var(--under) + 96px)} }   /* above the names of the screens */
+@keyframes wave{0%{transform:none;opacity:.9}75%,100%{transform:scale(1.55);opacity:0}}
+@keyframes onward{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.say:is([data-a='87'],[data-a='134']) p{padding-right:88px}
 .say p{margin-top:15px;max-width:30em;text-wrap:pretty}
 @media (min-aspect-ratio:9/10){ .say h2{font-size:clamp(2.3rem,min(7.2vw,17vh),7.6rem);max-width:44vw} }   /* wide film: the words end before the middle, where the muscle labels and the phone are */
 .tag{position:absolute;left:0;top:0;display:flex;align-items:center;font-weight:700;font-size:.9688rem;line-height:1;opacity:0;transition:opacity .3s;white-space:nowrap;will-change:transform;text-shadow:0 1px 8px rgba(0,0,0,.8)}
@@ -344,3 +359,5 @@ html:not(.js) .mat{position:relative;padding-bottom:40px}
 html:not(.js) .say,html:not(.js) .step{position:relative;inset:auto;translate:none;opacity:1;visibility:visible;transform:none;padding:26px var(--pad)}
 html:not(.js) .tell{position:relative;inset:auto;height:auto;visibility:visible;background:var(--lime);padding:40px 0}
 html:not(.js) :is(.finger,.tag,.lime,.phone,.lifts,.gate,.picker,.plate,.sum,.picks,.film,.try,.tabs){display:none}
+/* links inside a sentence: the thumb gets 44 px, the words stay where they are */
+@media (pointer:coarse){ main p a:not(.btn),.foot p a{padding-block:13px} .foot nav a{padding:14px 6px 11px;margin-inline:-6px;min-width:44px} }

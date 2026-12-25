@@ -3,14 +3,14 @@
 class Reel {
   /* first = how many parts are needed before the film may start by itself, count = pictures in every part, asks = Mbit a second a part is worth loading for */
   constructor({ base, parts, n, wrap = false, shrink = 0, first = 99, count = [], asks = [] }) {
-    Object.assign(this, { base, parts, n, wrap, shrink, first, count, asks }); this.got = 0; this.ready = new Promise(r => { this.isReady = r; });
+    Object.assign(this, { base, parts, n, wrap, shrink, first, count, asks }); this.got = 0; this.ready = new Promise(r => { this.isReady = () => { this.isIn = true; r(); }; });
     this.raw = new Array(n); this.pic = new Map(); this.low = new Map(); this.busy = new Set(); this.eyes = new Set(); this.w = 0; this.h = 0;
   }
   /* loads the parts one after the other; the first part covers the whole length roughly */
   load() {
     return this.loading ||= (async () => {
       for (const p of this.parts) {
-        if (p >= this.first) { this.isReady(); await Reel.moved; await this.watched(); }      /* the rest only for visitors who walk, and only while they are looking at the film */
+        if (p >= this.first) { this.isReady(); await Reel.moved; if (!Reel.whole) await this.watched(); }      /* the rest only for visitors who walk, and only while they are looking at the film */
         if (this.count.length && !this.count[p]) continue;
         if (this.tooMuch(p)) continue;                            /* measured, not guessed: on a slow line the finest parts are left out and the page stays light */
         /* a line that breaks off (lift, train) comes back: wait longer every time, or until the phone says it is online again */
@@ -22,19 +22,20 @@ class Reel {
   tooMuch(p) { return Reel.speed > 0 && Reel.speed < (this.asks[p] || 0); }
   put(i, b) { if (!this.raw[i]) { this.raw[i] = b; this.got++; } }
   /* how much of what the start needs has arrived, 0 to 1 */
-  share() { let need = 0; for (const p of this.parts) if (p < this.first && !this.tooMuch(p)) need += this.count[p] || 0; return need ? Math.min(1, this.got / need) : 1; }
+  need() { let n = 0; for (const p of this.parts) if (p < this.first && !this.tooMuch(p)) n += this.count[p] || 0; return n; }
+  share() { const n = this.need(); return n ? Math.min(1, this.got / n) : 1; }
   /* reads one part while it arrives, picture by picture, so the first ones are on the screen long before the rest is here.
      The real site has .reel files: number (2 bytes), length (4 bytes), picture, again and again. The preview has .json: one picture a line, as text */
   async part(p) {
-    const t0 = performance.now(), plain = Reel.ext === '.reel', r = await fetch(this.base + p + Reel.ext); if (!r.ok) throw new Error(r.status);
-    const done = size => { if (size > 2e5) Reel.speed = size * 8 / 1000 / Math.max(1, performance.now() - t0); };   /* Mbit a second */
+    const t0 = performance.now(), sum0 = Reel.sum ||= 0, plain = Reel.ext === '.reel', r = await fetch(this.base + p + Reel.ext); if (!r.ok) throw new Error(r.status);
+    const done = size => { if (size > 2e5) Reel.speed = (Reel.sum - sum0) * 8 / 1000 / Math.max(1, performance.now() - t0); };   /* Mbit a second of the whole line: several files arrive at the same time, so everything that came in counts */
     if (plain) {
       let left = new Uint8Array(0), size = 0;
       const cut = c => {
         let b = c; if (left.length) { b = new Uint8Array(left.length + c.length); b.set(left); b.set(c, left.length); }
         const v = new DataView(b.buffer, b.byteOffset, b.byteLength); let a = 0;
         while (a + 6 <= b.length) { const end = a + 6 + v.getUint32(a + 2); if (end > b.length) break; this.put(v.getUint16(a), new Blob([b.subarray(a + 6, end)], { type: 'image/webp' })); a = end; }
-        left = a ? b.slice(a) : b; size += c.length; if (a) { this.onshare?.(); this.pump(); }
+        left = a ? b.slice(a) : b; size += c.length; Reel.sum += c.length; if (a) { this.onshare?.(); this.pump(); }
       };
       if (r.body?.getReader) for (let rd = r.body.getReader(), c; !(c = await rd.read()).done;) cut(c.value); else cut(new Uint8Array(await r.arrayBuffer()));
       if (left.length) throw new Error('cut off'); return done(size);
@@ -44,7 +45,7 @@ class Reel {
       let a = 0, k; for (; (k = rest.indexOf('\n', a)) >= 0; a = k + 1) { const q = rest.indexOf('"', a); if (q >= 0 && q < k) this.put(parseInt(rest.slice(a + 1, q)), rest.slice(q + 1, rest.lastIndexOf('"', k))); }
       if (a) { rest = rest.slice(a); this.onshare?.(); this.pump(); }
     };
-    if (r.body && self.TextDecoder) for (let rd = r.body.getReader(), dec = new TextDecoder(), c; !(c = await rd.read()).done; cut()) { size += c.value.length; rest += dec.decode(c.value, { stream: true }); }
+    if (r.body && self.TextDecoder) for (let rd = r.body.getReader(), dec = new TextDecoder(), c; !(c = await rd.read()).done; cut()) { size += c.value.length; Reel.sum += c.value.length * .77; rest += dec.decode(c.value, { stream: true }); }
     else { rest = await r.text(); size = rest.length; }
     rest += '\n'; cut(); done(size * .77);
   }

@@ -13,8 +13,11 @@ function measure() { const y = scrollY; for (const e of spots.keys()) { const r 
 const spot = e => { const [t, h] = spots.get(e); return { top: t - Y, bottom: t - Y + h, height: h }; };
 const jobs = []; let running = false, last = 0;
 function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
-function loop(t) { const dt = clamp(t - last, 1, 60); last = t; let more = run ? stepRun(dt) : false; Y = scrollY; for (const j of jobs) more = j(dt, t) || more; if (more) requestAnimationFrame(loop); else running = false; }
+function loop(t) { const dt = clamp(t - last, 1, 60); last = t; let more = run ? stepRun(dt) : tour ? stepTour(dt) : false; if (!light && (run || tour?.t >= 0)) feel(dt); Y = scrollY; remember(t); for (const j of jobs) more = j(dt, t) || more; if (more) requestAnimationFrame(loop); else running = false; }
 addEventListener('scroll', wake, { passive: true });
+/* a phone that cannot keep up (more than half of the last 14 pictures too late) gets a lighter film: fewer dots, nothing melted. Everybody else never notices this */
+let light = false, slow = 0, few = 0;
+function feel(dt) { slow += dt > 40 ? 1 : 0; /* 33 is normal on a phone that saves its battery */ if (++few < 14) return; if (slow > 7) { light = true; size(film, fx, vw, lvh); dirty = true; layoutGate(); layoutEnd(); } slow = few = 0; }
 
 /* ---------- sizes ---------- */
 const probe = document.createElement('div'); probe.setAttribute('style', 'position:absolute;top:0;visibility:hidden;width:0;height:100vh;height:100svh'); document.body.append(probe);
@@ -60,10 +63,11 @@ function doors(box, f, s, x, y) {                        /* puts the words exact
 
 /* ---------- how much of what the start needs has arrived: the ring of the finger machine fills, the word below it counts ---------- */
 const word = finger.lastElementChild, WALK = word.textContent;
-function showLoad() { let a = 0, b = 0; for (const [r, w] of [[reel, 3], [man, 1], [half, .25]]) if (r) { a += r.share() * w; b += w; } a /= b; finger.style.setProperty('--load', a.toFixed(3)); word.textContent = a < 1 && finger.classList.contains('load') ? Math.floor(a * 100) + '%' : WALK; }
+let most = 0;
+function showLoad() { let a = 0, b = 0; for (const r of [reel, man, half, fine]) if (r) { const n = whole ? r.n : r.need(); a += Math.min(r.got, n); b += n; } a = b ? a / b : 1; most = a = Math.max(most, a); finger.style.setProperty('--load', a.toFixed(3)); word.textContent = a < 1 && finger.classList.contains('load') ? Math.floor(a * 100) + '%' : WALK; }
 
 /* ---------- layout ---------- */
-function size(c, ctx, w, h, most = 2) { const q = Math.min(dpr, most); const W = Math.round(w * q), H = Math.round(h * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } ctx.setTransform(q, 0, 0, q, 0, 0); ctx.imageSmoothingQuality = 'high'; }
+function size(c, ctx, w, h, most = 2) { const q = Math.min(dpr, light ? 1.35 : most); const W = Math.round(w * q), H = Math.round(h * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } ctx.setTransform(q, 0, 0, q, 0, 0); ctx.imageSmoothingQuality = light ? 'low' : 'high'; }
 function layout(force) {
   const w = document.documentElement.clientWidth, l = stage.offsetHeight, s = probe.offsetHeight;
   if (!force && w === vw && Math.abs(l - lvh) < 2 && Math.abs(s - svh) < 90) return;
@@ -71,14 +75,14 @@ function layout(force) {
   const k = vw / svh < .9 ? 'tall' : 'wide';
   if (k !== kind) {
     kind = k; T = window.TRACKS[k]; const old = reel;
-    reel = new Reel({ base: 'film/' + (k === 'tall' ? 'tall-' : Math.max(vw, lvh * 2) * Math.min(dpr, 2) > 1600 && !weak ? 'wide-' : 'mid-'), parts: still ? [0, 1] : thrifty ? [0, 1, 3] : [0, 1, 2, 3, 4], n: LAST + 1, shrink: weak && k === 'tall' ? 560 : 0, first: still ? 1 : 3, count: T.count, asks: [0, 0, .8, 1, 3.5] });
+    reel = new Reel({ base: 'film/' + (k === 'tall' ? 'tall-' : Math.max(vw, lvh * 2) * Math.min(dpr, 2) > 1600 && !weak ? 'wide-' : 'mid-'), parts: still ? [0, 1] : thrifty ? [0, 1, 3] : [0, 1, 2, 3, 4], n: LAST + 1, shrink: weak && k === 'tall' ? 560 : 0, first: still ? 1 : 3, count: T.count, asks: [0, 0, 2.5, 2.5, 3.5] });
     /* the athlete goes on while the camera stands still: 47 positions, only the part of the picture that changes */
     man = still || thrifty || !T.loop ? null : new Reel({ base: reel.base + 'loop-', parts: [0], n: T.loop.n, count: [T.loop.n], asks: [1.2] }); manEye = man?.eye((navigator.deviceMemory || 4) <= 4 ? 9 : 47, wake); man?.ready.then(wake);
     /* one more position between every two, so his slow movement has no double edges. Never needed for the start: it comes afterwards, on a good line, and not on small phones */
     fine = !man || weak || !T.loop.half || (navigator.deviceMemory || 8) <= 4 ? null : new Reel({ base: man.base, parts: [1], n: T.loop.half, first: 1, count: [0, T.loop.half], asks: [0, 3] }); fineEye = fine?.eye(12, wake);
-    /* the last second of the automatic start is slow: there the film has a picture between every two */
-    half = still || weak || !T.half ? null : new Reel({ base: reel.base + 'half-', parts: [0], n: T.half[1], count: [T.half[1]], asks: [1.2] }); halfEye = half?.eye((navigator.deviceMemory || 4) <= 4 ? 3 : 7); if (half) { const h = half, from = T.half[0]; reel.mid = i => h.pic.get(i - from); }
-    for (const r of [reel, man, half]) if (r) r.onshare = showLoad;
+    /* one picture between every two of the whole walk (part 0: up to the athlete, part 1: after him), so that the slow film has no double edges */
+    half = still || weak || !T.half ? null : new Reel({ base: reel.base + 'half-', parts: T.half[2] ? [0, 1] : [0], n: T.half[1], first: 1, count: T.half[2] ? [T.half[2], T.half[1] - T.half[2]] : [T.half[1]], asks: [3, 3] }); halfEye = half?.eye((navigator.deviceMemory || 4) <= 4 ? 3 : 7); if (half) { const h = half, from = T.half[0]; reel.mid = i => h.pic.get(i - from); }
+    most = 0; for (const r of [reel, man, half, fine]) if (r) r.onshare = showLoad;
     const keep = k === 'tall' ? (navigator.deviceMemory || 4) <= 4 ? 9 : 13 : 12, news = () => { dirty = true; wake(); };
     eye = reel.eye(keep, news); gateEye = reel.eye(8, news); endEye = reel.eye(8, news); if (old || started) loadFilm();
     const src = `film/hero-${k}.webp`; $$('.poster').forEach(p => { if (p !== poster) p.src = src; }); film.style.opacity = 0;
@@ -92,6 +96,7 @@ function layout(force) {
   Object.assign(poster.style, { inset: 'auto', left: ox + 'px', top: oyHero + 'px', width: T.w * S + 'px', height: T.h * S + 'px' });
   size(film, fx, vw, lvh, kind === 'tall' ? 2 : T.w / vw * 1.02);
   finger.style.setProperty('--fb', Math.max(52, 104 * S).toFixed(0) + 'px'); finger.style.setProperty('--rg', ((kind === 'tall' ? 45 : 38) * S).toFixed(1) + 'px');
+  finger.style.setProperty('--dx', Math.min(0, vw - 9 - Math.min(oxHero + T.reader[0][0] * S, vw - 20) - finger.lastElementChild.offsetWidth / 2).toFixed(1) + 'px');
   letter(paint, 'hero'); letter($('.paint', stage2), 'end');
   /* lengths */
   ppf = still ? 9 : kind === 'tall' ? 18 : 23; FILM = yOf(LAST); LIME = svh * (still ? .3 : .85); STEP = svh * (kind === 'tall' ? .82 : .9);
@@ -108,6 +113,26 @@ function layout(force) {
   layoutGate(); layoutEnd(); measure(); dirty = true; ys = null; wake();
 }
 
+/* turning the phone: the page stands at the same place of the film again, and a film that was running goes on. The last place is written down with every picture (a = running), because the browser moves the page while it turns */
+let mark = { k: '', w: 0, f: 0, s: -1, a: false, t: 0 }, turned = null;
+function remember(now) {
+  if (innerWidth !== vw || turned) return keepOn(); const y = Y - (spots.get(walk)?.[0] || 0), a = !!(run || tour);
+  mark = { k: kind, w: vw, f: frameAt(clamp(y, 0, FILM)), s: y > FILM ? (y - FILM - LIME) / STEP : -1, in: y > 9 && y < spots.get(walk)?.[1] - lvh, a, t: now }; keepOn();
+}
+function afterTurn() {
+  const m = mark; if (still || !m.in || m.w === vw || m.k === kind || !menu.hidden) return;
+  const y = m.f < LAST - .01 ? yOf(m.f) : m.s < 0 ? FILM + (1 + Math.max(-1, m.s * STEP / LIME)) * LIME : FILM + LIME + m.s * STEP, r = reel; run = tour = null; noSlide(); turned = r; let by = false; const stop = () => { by = true; };
+  for (const e of ['touchstart', 'wheel', 'keydown', 'pointerdown']) addEventListener(e, stop, { passive: true, capture: true, once: true });
+  const put = () => { if (!by && reel === r) { ys = null; scrollTo(0, spots.get(walk)[0] + y); wake(); } }; put(); requestAnimationFrame(put); setTimeout(put, 180);
+  Promise.race([Promise.all([r.ready, man?.ready]), new Promise(q => setTimeout(q, 9000))]).then(() => new Promise(q => setTimeout(q, 420))).then(() => { if (turned === r) turned = null; if (by || !m.a || reel !== r || run || tour || !menu.hidden) return; if (m.f < STAND - 1) startRun(); else startTour(scrollY - spots.get(walk)[0]); });
+}
+/* the film needs a minute and nobody touches the screen: without this many phones go dark after 30 seconds. Only while it runs; the phone may refuse (battery saver) */
+let lit1 = null, asked1 = 0;
+function keepOn() {
+  const on = !!(run || tour); if (on && !lit1 && !document.hidden && performance.now() - asked1 > 3000 && navigator.wakeLock) { asked1 = performance.now(); navigator.wakeLock.request('screen').then(l => { if (!(run || tour)) return l.release(); lit1 = l; l.addEventListener('release', () => { lit1 = null; }); setTimeout(() => l.release().catch(() => {}), 90000); }).catch(() => {}); }
+  else if (!on && lit1) { const l = lit1; lit1 = null; l.release().catch(() => {}); }
+}
+
 /* ---------- the enlarged parts of the screens ---------- */
 const LIFT = [
   { img: 'members', cut: [6, 902, 582, 104] }, { img: 'payment', cut: [16, 776, 562, 226] }, { img: 'saved', cut: [14, 134, 562, 380] },
@@ -116,10 +141,10 @@ const LIFT = [
 LIFT.forEach(c => { const e = document.createElement('div'); e.className = 'lift'; lifts.append(e); });
 /* the app pictures wait until the visitor is on the way to the counter, so the first screen has the line for itself */
 const screen1 = $('.glass img'); let picsOn = false;
-function pics() { if (picsOn) return; picsOn = true; $$('img[data-src]').forEach(e => { e.src = e.dataset.src; }); $$('.lift', lifts).forEach((e, i) => { e.style.backgroundImage = `url(assets/app/${LIFT[i].img}.webp)`; }); screen1.addEventListener('load', () => wake()); }
+function pics() { if (picsOn) return; picsOn = true; $$('img[data-src]').forEach(e => { e.src = e.dataset.src; e.decode?.().catch(() => {}); }); $$('.lift', lifts).forEach((e, i) => { e.style.backgroundImage = `url(assets/app/${LIFT[i].img}.webp)`; }); screen1.addEventListener('load', () => wake()); }
 
 /* ---------- the walk ---------- */
-let ys = null, shown = 0, seen = 0 /* the picture really on the screen: everything that sticks to the film follows it */, drawn = -1, drawnY = 0, drawnOy = 0, dirty = true, started = false, nowShot = -2, nowStep = -2;
+let was = 0, fast = 0, ys = null, shown = 0, seen = 0 /* the picture really on the screen: everything that sticks to the film follows it */, drawn = -1, drawnY = 0, drawnOy = 0, dirty = true, started = false, nowShot = -2, nowStep = -2;
 function setStep(step, shot) {
   if (step !== nowStep) { nowStep = step; steps.forEach((e, i) => { e.classList.toggle('on', i === step); e.classList.toggle('past', i < step); }); picks.forEach((b, i) => b.setAttribute('aria-current', i === step)); }
   if (shot !== nowShot) { nowShot = shot; const s = Math.max(0, shot); shots.forEach((e, i) => { e.classList.toggle('now', i === s); e.classList.toggle('past', i < s); }); $$('.lift').forEach((e, i) => e.classList.toggle('on', i === shot)); }
@@ -127,22 +152,22 @@ function setStep(step, shot) {
 jobs.push(dt => {
   const w = spot(walk), top = w.top, len = w.height - lvh;
   if (-top > len + lvh * 1.05) { reel.rest(eye); ys = null; return false; }
-  const y = clamp(-top, 0, len); if (ys === null || still || run) ys = run ? run.y : y; ys += run ? 0 : (y - ys) * (1 - Math.exp(-dt / (touch ? 38 : 82)));
-  let more = true; if (Math.abs(y - ys) < .5) { ys = y; more = false; }
+  const y = clamp(-top, 0, len); const led = tour && tour.t >= 0; if (ys === null || still || run || led) ys = run ? run.y : led ? tour.y : y; ys += run || led ? 0 : (y - ys) * (1 - Math.exp(-dt / (touch ? 38 : 82)));
+  let more = true; if (!led && Math.abs(y - ys) < .5) { ys = y; more = false; }
   let f = frameAt(ys); if (still) f = STOPS.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a);
   const walking = more;
   if (run || still) { shown = f; pull = 0; more ||= !!run; }
   else if (more) { if (life && Math.abs(pose - POSE) > 1.2) { shown = STAND; pull = STAND - f; } else { pull *= Math.exp(-dt / 90); if (Math.abs(pull) < .02) pull = 0; shown = f + pull; } }
   else { const goal = Math.abs(f - STAND) < 3.5 && ready() ? STAND : reel.near(Math.round(f)); shown += (goal - shown) * (1 - Math.exp(-dt / 70)); if (Math.abs(goal - shown) < .02) shown = goal; else more = true; pull = shown - f; }
-  if (hint === 1 && Math.abs(f - STAND) > 1.5) { hint = 2; onward.classList.remove('on'); }
-  if (half) { if (walking || run ? shown > T.half[0] - 18 && shown < STAND + 1 : 0) half.look(halfEye, clamp(shown - T.half[0], 0, half.n - 1)); else half.rest(halfEye); }
+  const pps = Math.abs(shown - was) / dt * 1000; was = shown; fast += (pps - fast) * .2;                    /* pictures a second: a quick swipe needs no pictures in between */
+  if (half) { if ((walking || run || led) && ys < FILM + LIME && fast < 26 && shown > T.half[0] - 18 && shown < T.half[0] + half.n + 1) half.look(halfEye, clamp(shown - T.half[0], 0, half.n - 1)); else half.rest(halfEye); }
   const p = clamp((ys - FILM) / LIME), shut = 1 - soft(shown / 25), oy = mix(oyMid, oyHero, shut); ox = mix(oxMid, oxHero, shut);
   drawnOy = oy;
   /* the picture */
   if (p < 1) {
-    if (started) reel.look(eye, shown, run ? run.v * 90 : 0); const alive = goOn(dt, walking || !!run); more ||= alive;
+    if (started) reel.look(eye, shown, run ? run.v * 90 : led ? tour.v * 90 : 0); const alive = goOn(dt, walking || !!run); more ||= alive;
     if (alive && !dirty && shown === drawn && oy === drawnY) drawMan();                                    /* only his part of the picture is painted again */
-    else if (dirty || shown !== drawn || oy !== drawnY) { const s = reel.draw(fx, shown, ox, oy, T.w * S, T.h * S, !still); if (s >= 0) { film.style.opacity = 1; seen = s; if (alive) drawMan(); drawn = shown; drawnY = oy; } dirty = false; }
+    else if (dirty || shown !== drawn || oy !== drawnY) { const s = reel.draw(fx, shown, ox, oy, T.w * S, T.h * S, !still && !light); if (s >= 0) { film.style.opacity = 1; seen = s; if (alive) drawMan(); drawn = shown; drawnY = oy; } dirty = false; }
     if (film.style.opacity !== '1') poster.style.transform = `translateY(${oy - oyHero}px)`;
   } else { reel.rest(eye); drawn = -1; }
   /* things that stick to the picture; from the lime page on it is always the last one */
@@ -166,13 +191,14 @@ jobs.push(dt => {
   const g = (ys - FILM - LIME) / STEP, on = p > .72; tell.classList.toggle('on', on); const step = on ? clamp(Math.floor(g), 0, 4) : -1, shot = step < 0 ? -1 : p < .98 ? -1 : [0, 1, 3, 4, 5][step] + (step === 1 && g - 1 > .5 ? 1 : 0);
   setStep(step, shot);
   limeAt = p > .8;
+  onward.classList.toggle('on', !run && shown > STAND - 1.5); onward.classList.toggle('dark', p > .3);
   return more;
 });
 
 /* The camera stops beside the athlete, but he never freezes: he goes on slowly while you read.
    When you walk on, he first comes back (in a wink) to the position he has in the film, then the picture follows your finger again */
 const STAND = 100, SLOW = 5600, POSE = 24.5;                             /* picture where the camera stops; one slow repetition in thousandths of a second; his position in that picture (0 = squat, 46 = arms up) */
-let life = 0, pose = POSE, turn = 0, lived = 0, ease = 0, pull = 0 /* how far the picture still is behind the finger */, hint = 0;
+let life = 0, pose = POSE, turn = 0, lived = 0, ease = 0, pull = 0 /* how far the picture still is behind the finger */;
 const ready = () => !!man && man.got === man.n, HOME = Math.acos(1 - POSE / 23);
 function goOn(dt, walking) {
   if (!ready() || Math.abs(shown - STAND) > .5) { if (life) { man?.rest(manEye); fine?.rest(fineEye); } life = 0; return false; }
@@ -195,38 +221,81 @@ function drawMan() {
 }
 
 /* ---------- the walk starts by itself ----------
-   Only when everything it needs has arrived. The doors open, a moment later you stand beside the athlete: his first repetition is very fast, then everything slows down.
+   Only when everything it needs has arrived. The doors open, you walk in at an even pace and stand beside the athlete; he moves at a natural speed all the time.
    It is real scrolling, so whoever touches the screen, turns the wheel or presses a key takes over at exactly this place. */
-const RUN = [[0, 0], [500, 1.4], [1900, 26], [2700, 48], [3450, 78], [3900, 92], [4900, STAND]];          /* thousandths of a second, place in the film. 48 to 78 is one whole repetition */
+const RUN = [[0, 0], [600, 1.4], [2800, 26], [4300, 46], [6700, 78], [7900, 92], [9000, STAND]];          /* thousandths of a second, place in the film. 30 pictures are one whole repetition: about 2.3 seconds, a natural speed (owner, 25 Dec 2026; before that .75) */
 const RV = RUN.map(([t, f], i) => { if (!i) return 0; const [s, e] = RUN[i - 1], a = (f - e) / (t - s); if (i === RUN.length - 1) return 0; const [u, g] = RUN[i + 1], b = (g - f) / (u - t); return 2 * a * b / (a + b); });
 function runAt(t) { let i = 0; while (i < RUN.length - 2 && t > RUN[i + 1][0]) i++; const [a, p] = RUN[i], [b, q] = RUN[i + 1], h = b - a, u = clamp((t - a) / h), v = u * u, w = v * u; return (2 * w - 3 * v + 1) * p + (w - 2 * v + u) * h * RV[i] + (3 * v - 2 * w) * q + (w - v) * h * RV[i + 1]; }
 let run = null, taken = false;                                                                              /* taken = the visitor walks by himself */
 function startRun() {
-  if (run || still) return; const y = scrollY - spots.get(walk)[0]; let t = 0; while (t < 1900 && yOf(runAt(t)) < y) t += 16;                  /* begins where the page stands */
-  Reel.slots = 4; run = { t, y, v: 0, hold: false, set: scrollY }; walkBy('go'); wake();
+  if (run || still) return; const y = scrollY - spots.get(walk)[0]; let t = 0; while (t < RUN[RUN.length - 1][0] - 200 && yOf(runAt(t)) < y) t += 16;                  /* begins where the page stands */
+  Reel.slots = 4; run = { t, y, v: 0, hold: false, set: scrollY, go: t > 60 ? .15 : 1 }; walkBy('go'); wake();
 }
 function stepRun(dt) {
   if (Math.abs(scrollY - run.set) > 3) { run = null; return true; }                                       /* somebody else moved the page */
   if (run.hold) return true;
-  const t = run.t += dt, f = runAt(t), top = spots.get(walk)[0]; run.v = Math.max(0, (f - runAt(t - 16)) / 16); run.y = yOf(f); scrollTo(0, top + run.y); run.set = scrollY;
-  if (t >= RUN[RUN.length - 1][0]) { run = null; ys = null; Reel.go(); if (!hint) { hint = 1; onward.classList.add('on'); } }      /* the finer pictures of the rest of the walk only now, so nothing disturbs the run */
+  run.go = Math.min(1, run.go + dt / 500); const t = run.t += dt * run.go, f = runAt(t), top = spots.get(walk)[0]; run.v = Math.max(0, (f - runAt(t - 16)) / 16); run.y = yOf(f); scrollTo(0, top + run.y); run.set = scrollY;
+  if (t >= RUN[RUN.length - 1][0]) { run = null; ys = null; Reel.go(); startTour(); }      /* the finer pictures of the rest of the walk only now, so nothing disturbs the run */
   return true;
 }
 function walkBy(how) { finger.classList.toggle('go', how === 'go'); finger.classList.toggle('load', how === 'load'); showLoad(); if (how === 'go') setTimeout(() => finger.classList.remove('go'), 2500); }
-const takeOver = () => { taken = true; run = null; };
+const takeOver = () => { taken = true; run = tour = null; };
 for (const e of ['wheel', 'keydown']) addEventListener(e, takeOver, { passive: true, capture: true });
 /* a finger on the screen stops it; if the finger only rested there, it goes on */
 const press = () => { if (run) run.hold = true; }, letGo = () => { const r = run; if (r) setTimeout(() => { r.hold = false; }, 260); };
 addEventListener('touchstart', press, { passive: true, capture: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, letGo, { passive: true, capture: true });
 addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') press(); }, true); addEventListener('pointerup', e => { if (e.pointerType === 'mouse') letGo(); }, true);
 addEventListener('scroll', () => { if (!run && scrollY > 9) taken = true; }, { passive: true });
+/* quality first (owner, 25 Dec 2026): on a line that can do it, the whole film with all pictures in between is here before the doors open. A slower line (under 8 Mbit) starts as soon as everything up to the athlete is here and gets the rest during the walk */
+let whole = false;
+async function everything() {
+  if (weak || Reel.speed && Reel.speed < 8 || taken) return; whole = Reel.whole = true; showLoad(); Reel.go(); half?.load(); fine?.load();
+  await Promise.race([Promise.all([reel, man, half, fine].map(r => r?.load())), new Promise(r => setTimeout(r, Math.max(1500, 25000 - performance.now())))]); whole = false;
+}
 async function byItself(lit) {
   if (still || location.hash || scrollY > 9) return; walkBy('load');
   for (let r = null; r !== reel;) { r = reel; await r.ready; await man?.ready; await half?.ready; }                                             /* turned the phone meanwhile: other pictures */
+  await everything();
   await lit; await new Promise(r => setTimeout(r, Math.max(0, 2600 - performance.now() + litAt)));          /* time to read the words on the doors */
   while (document.hidden) await new Promise(r => document.addEventListener('visibilitychange', r, { once: true }));
   walkBy(''); if (!taken && !run && scrollY < 9 && menu.hidden && reel.share() > .97) startRun();
 }
+
+/* ---------- and it goes on by itself to the end (owner, 25 Dec 2026) ----------
+   After the athlete: the counter, then the phone with every screen of the app. At every stop there is time to read. Same rule as before: the visitor is always first.
+   A finger that only rests on the screen makes it wait; swiping, the wheel, a key, the menu or any button ends it for good. */
+let tour = null, finger1 = false;
+const places = () => [[yOf(147), 3600, 5600], [FILM + LIME + STEP * .2, 3800, 4200], ...[1.2, 1.75, 2.2, 3.2, 4.2].map((s, i) => [FILM + LIME + STEP * s, i === 1 ? 700 : 1000, i === 1 ? 2600 : 5400])];       /* where to, time of the way, time to read before it */
+function startTour(at) {                                                                                      /* at = place where the visitor let go; without it: beside the athlete */
+  if (still) return; const list = places(), i = at === undefined ? 0 : list.findIndex(p => p[0] > at + 40); if (i < 0) return; pics(); let wait = list[0][2], k = 1;
+  if (at !== undefined) { const a = i ? list[i - 1][0] : yOf(STAND); k = clamp((list[i][0] - at) / (list[i][0] - a), .3, 1); wait = at > FILM + LIME * .72 ? 3600 : at > yOf(134) && at < yOf(157) ? 2400 : 0; }         /* time to read what he stopped at */
+  const me = tour = { i, list, wait, k, t: -1, from: 0, y: 0, v: 0, set: scrollY, reel, all: false }; reel.loading?.then(() => { me.all = true; }); wake();
+}
+function stepTour(dt) {
+  const me = tour; if (!menu.hidden || reel !== me.reel || Math.abs(scrollY - me.set) > 3) { tour = null; return true; }               /* somebody else moved the page, or the phone was turned */
+  if (finger1) me.wait = Math.max(me.wait, 900);
+  else if (me.t < 0) { me.wait -= dt; if (me.wait <= 0 && (me.all || me.wait < -15000)) { me.t = 0; me.from = me.y = scrollY - spots.get(walk)[0]; me.list = places(); } }        /* waits for the finer pictures, but not for ever */
+  else {
+    const [to, ms] = me.list[me.i], u = clamp((me.t += dt) / (ms * me.k)), y = mix(me.from, to, .5 - Math.cos(Math.PI * u) / 2); me.v = (frameAt(y) - frameAt(me.y)) / dt; me.y = y; scrollTo(0, spots.get(walk)[0] + y); me.set = scrollY;
+    if (u === 1) { me.t = -1; me.k = 1; if (++me.i === me.list.length) tour = null; else me.wait = me.list[me.i][2]; }
+  }
+  return true;
+}
+addEventListener('touchstart', () => { finger1 = true; }, { passive: true, capture: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, e => { finger1 = e.touches.length > 0; }, { passive: true, capture: true });
+/* whoever slides down by hand and lets go: from there the film goes on by itself (owner, 25 Dec 2026). Sliding up, a key, a button or two fingers: it stays where it is */
+let slidFrom = Infinity, sliding = 0;
+const slid = ms => { clearTimeout(sliding); sliding = setTimeout(letSlide, ms || 240); }, noSlide = () => { clearTimeout(sliding); sliding = 0; slidFrom = Infinity; };
+function letSlide() {
+  sliding = 0; if (finger1) return; if (still || run || tour || !menu.hidden || scrollY - slidFrom < 8 || (self.visualViewport?.scale || 1) > 1.05) return noSlide();
+  const y = scrollY - spots.get(walk)[0]; if (y < 9 || y > places().at(-1)[0] - 40) return noSlide();
+  if (!reel.isIn || (man && man.got < man.n)) return slid(300);                                             /* the pictures are still on their way */
+  noSlide(); if (y < yOf(STAND) - 20) startRun(); else startTour(y);
+}
+addEventListener('touchstart', e => { if (e.touches.length > 1) return noSlide(); clearTimeout(sliding); slidFrom = scrollY; }, { passive: true, capture: true });
+addEventListener('touchend', () => { if (slidFrom < Infinity) slid(); }, { passive: true });
+addEventListener('wheel', e => { if (e.ctrlKey || e.deltaY < 0) return noSlide(); if (!e.deltaY) return; if (!sliding) slidFrom = scrollY - 9; slid(); }, { passive: true });
+addEventListener('scroll', () => { if (sliding) slid(); }, { passive: true }); addEventListener('keydown', noSlide, true);
+addEventListener('click', e => { if (e.target.closest?.('a,button')) { tour = null; noSlide(); } }, true);
 
 /* walking in with the finger machine, and the buttons under the app words */
 let ride = 0;
@@ -238,7 +307,11 @@ for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListe
 const walkTop = () => walk.getBoundingClientRect().top + scrollY;
 const buzz = p => { if (!still && navigator.userActivation?.hasBeenActive !== false) try { navigator.vibrate?.(p); } catch (e) {} };          /* a short tick in the hand on phones that can */
 finger.addEventListener('click', () => { buzz(18); if (still) go(walkTop() + yOf(66)); else startRun(); });
-onward.addEventListener('click', () => { buzz(10); go(walkTop() + yOf(147), 3000); });
+/* the button "Next": always to the next stop, after the last screen of the app to the workouts */
+onward.addEventListener('click', () => {
+  buzz(10); const y = scrollY - walkTop(), next = [[yOf(147), 3000], [FILM + LIME + STEP * .2, 2600], ...[1, 2, 3, 4].map(i => [FILM + LIME + STEP * (i + .2), 700]), [$('#workouts').getBoundingClientRect().top + scrollY - walkTop(), 1100]].find(([to]) => to > y + 30);
+  if (next) go(walkTop() + next[0], next[1]);
+});
 picks.forEach((b, i) => b.addEventListener('click', () => go(walkTop() + FILM + LIME + STEP * (i + .2), 700)));
 
 /* ---------- top bar takes the colour of the part below it ---------- */
@@ -367,13 +440,13 @@ jobs.push(dt => {
 });
 
 /* ---------- start ---------- */
-let wt = 0; addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(() => layout(), 120); });
+let wt = 0; addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(() => { layout(); afterTurn(); }, 120); });
 for (const e of [walk, end, bill, plate, ...parts]) spots.set(e, [1e9, 1]);
 layout(true); pick(0); setStep(-1, -1); measure(); if (self.ResizeObserver) new ResizeObserver(() => { measure(); wake(); }).observe(document.body);
 let isLit = false, litAt = 0; const lit = () => { if (isLit) return; isLit = true; litAt = performance.now(); layout(true); $$('.paint').forEach(e => e.classList.add('lit')); }; setTimeout(lit, 1100);
 const letters = $('#letters'), sheet = new Promise(r => { if (!letters || letters.media !== 'print') r(); else for (const n of ['load', 'error']) letters.addEventListener(n, r, { once: true }); });
 byItself(sheet.then(() => document.fonts?.load("800 60px 'Anek Latin'")).then(lit, lit)); sheet.then(() => document.fonts?.ready).then(() => layout(true));
-window.GC = { at: () => ({ shown, seen, ys, step: nowStep, shot: nowShot, kind, speed: Reel.speed, have: reel.raw.filter(Boolean).length, open: reel.pic.size, mid: half ? half.pic.size : 0, run: run && Math.round(run.t), life, pose: +pose.toFixed(1), round: +tpos.toFixed(1), spin: +spin.toFixed(4) }), him: () => [man, fine, pose], turner: () => [tr, te, tpos * 2, spin, tDrawn], hold: v => { if (run) run.hold = v; }, y: f => walkTop() + yOf(f), app: s => walkTop() + FILM + LIME + STEP * s, lime: p => walkTop() + FILM + LIME * p };
+window.GC = { lamp: () => !!lit1, at: () => ({ shown, seen, ys, step: nowStep, shot: nowShot, kind, speed: Reel.speed, have: reel.raw.filter(Boolean).length, open: reel.pic.size, mid: half ? half.pic.size : 0, run: run && Math.round(run.t), light, tour: tour && [tour.i, Math.round(tour.wait), Math.round(tour.t)], life, pose: +pose.toFixed(1), round: +tpos.toFixed(1), spin: +spin.toFixed(4) }), him: () => [man, fine, pose], turner: () => [tr, te, tpos * 2, spin, tDrawn], hold: v => { if (run) run.hold = v; }, y: f => walkTop() + yOf(f), app: s => walkTop() + FILM + LIME + STEP * s, lime: p => walkTop() + FILM + LIME * p };
 const loadFilm = () => { const m = man, h = half, f = fine; reel.load(); reel.ready.then(() => m?.load()).then(() => h?.load()).then(() => f?.load()); };
 const begin = () => { started = true; loadFilm(); reel.ready.then(() => setTimeout(() => { if (Reel.speed > 4) pics(); }, 9000)); for (const e of ['scroll', 'touchstart', 'wheel', 'keydown']) addEventListener(e, () => { if (!run) Reel.go(); }, { passive: true }); if (scrollY > 9) Reel.go(); for (const e of [eye, gateEye, endEye]) { const f = e.onpic; e.onpic = i => { dirtyGate = dirtyEnd = true; f(i); }; } wake(); };
 /* the first screen comes first; the film starts to load right behind it */
