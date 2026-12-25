@@ -64,7 +64,7 @@ function doors(box, f, s, x, y) {                        /* puts the words exact
 /* ---------- how much of what the start needs has arrived: the ring of the finger machine fills, the word below it counts ---------- */
 const word = finger.lastElementChild, WALK = word.textContent;
 let most = 0;
-function showLoad() { let a = 0, b = 0; for (const r of [reel, man, half, fine]) if (r) { const n = whole ? r.n : r.need(); a += Math.min(r.got, n); b += n; } a = b ? a / b : 1; most = a = Math.max(most, a); finger.style.setProperty('--load', a.toFixed(3)); word.textContent = a < 1 && finger.classList.contains('load') ? Math.floor(a * 100) + '%' : WALK; }
+function showLoad() { let a = 0, b = 0; for (const r of [reel, man, half, fine]) if (r) { const n = whole ? r.n : r.need(); a += Math.min(r.got, n); b += n; } a = b ? a / b : 1; most = a = Math.max(most, a); finger.style.setProperty('--load', a.toFixed(3)); word.textContent = a < 1 && finger.classList.contains('load') ? 'Opening\n' + Math.floor(a * 100) + '%' : WALK; }
 
 /* ---------- layout ---------- */
 function size(c, ctx, w, h, most = 2) { const q = Math.min(dpr, light ? 1.35 : most); const W = Math.round(w * q), H = Math.round(h * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } ctx.setTransform(q, 0, 0, q, 0, 0); ctx.imageSmoothingQuality = light ? 'low' : 'high'; }

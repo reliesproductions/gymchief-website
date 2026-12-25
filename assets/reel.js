@@ -27,14 +27,15 @@ class Reel {
   /* reads one part while it arrives, picture by picture, so the first ones are on the screen long before the rest is here.
      The real site has .reel files: number (2 bytes), length (4 bytes), picture, again and again. The preview has .json: one picture a line, as text */
   async part(p) {
-    const t0 = performance.now(), sum0 = Reel.sum ||= 0, plain = Reel.ext === '.reel', r = await fetch(this.base + p + Reel.ext); if (!r.ok) throw new Error(r.status);
+    const small = await Reel.avif, from = small ? this.base.replace('film/', 'film/avif/') : this.base;
+    const t0 = performance.now(), sum0 = Reel.sum ||= 0, plain = Reel.ext === '.reel', r = await fetch(from + p + Reel.ext); if (!r.ok) { if (small) Reel.avif = false; throw new Error(r.status); }
     const done = size => { if (size > 2e5) Reel.speed = (Reel.sum - sum0) * 8 / 1000 / Math.max(1, performance.now() - t0); };   /* Mbit a second of the whole line: several files arrive at the same time, so everything that came in counts */
     if (plain) {
       let left = new Uint8Array(0), size = 0;
       const cut = c => {
         let b = c; if (left.length) { b = new Uint8Array(left.length + c.length); b.set(left); b.set(c, left.length); }
         const v = new DataView(b.buffer, b.byteOffset, b.byteLength); let a = 0;
-        while (a + 6 <= b.length) { const end = a + 6 + v.getUint32(a + 2); if (end > b.length) break; this.put(v.getUint16(a), new Blob([b.subarray(a + 6, end)], { type: 'image/webp' })); a = end; }
+        while (a + 6 <= b.length) { const end = a + 6 + v.getUint32(a + 2); if (end > b.length) break; this.put(v.getUint16(a), Reel.pic(b.subarray(a + 6, end))); a = end; }
         left = a ? b.slice(a) : b; size += c.length; Reel.sum += c.length; if (a) { this.onshare?.(); this.pump(); }
       };
       if (r.body?.getReader) for (let rd = r.body.getReader(), c; !(c = await rd.read()).done;) cut(c.value); else cut(new Uint8Array(await r.arrayBuffer()));
@@ -64,7 +65,7 @@ class Reel {
   blob(i) {
     const s = this.raw[i]; if (!s || typeof s !== 'string') return s;
     const b = atob(s), u = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) u[k] = b.charCodeAt(k);
-    return this.raw[i] = new Blob([u], { type: 'image/webp' });
+    return this.raw[i] = Reel.pic(u);
   }
   next() {
     let best = -1, cost = 1e9;
@@ -143,5 +144,8 @@ class Reel {
   }
 }
 Reel.moved = new Promise(r => { Reel.go = () => { Reel.slots = 4; r(); }; });
+Reel.pic = u => new Blob([u], { type: u[4] === 102 && u[5] === 116 ? 'image/avif' : 'image/webp' });   /* 'ft': the picture itself says what it is */
 Reel.ext = document.documentElement.dataset.film || '.json';
+/* the same pictures are here twice: AVIF (about 40 % smaller) for every browser that can read it, WebP for the older ones */
+Reel.avif = /[?&]webp/.test(location.search) ? false : (() => { const i = new Image(); i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGGbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAACxpbG9jAAAAAEQAAAIAAQAAAAEAAAG/AAAAGgACAAAAAQAAAa4AAAARAAAAQmlpbmYAAAAAAAIAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAABppbmZlAgAAAAACAABhdjAxQWxwaGEAAAAAGmlyZWYAAAAAAAAADmF1eGwAAgABAAEAAADDaXBycAAAAJ1pcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAAA5waXhpAAAAAAEIAAAADGF2MUOBABwAAAAAOGF1eEMAAAAAdXJuOm1wZWc6bXBlZ0I6Y2ljcDpzeXN0ZW1zOmF1eGlsaWFyeTphbHBoYQAAAAAeaXBtYQAAAAAAAAACAAEEAQKDBAACBAEFhgcAAAAzbWRhdBIACgQYADYVMgcZgEEBABCgEgAKBRgANgQgMg8ZgBBBBAQAALASp2KJs9A='; return i.decode().then(() => i.naturalWidth === 2, () => false); })();
 Reel.slots = 2;                                                 /* two pictures at a time until the visitor moves, then four */

@@ -37,7 +37,7 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 .btn.volt{background:var(--lime);color:var(--ink)}
 .btn.ink{background:var(--ink);color:var(--lime)}
 .btn.line{border-color:currentColor}
-.btn.small{min-height:44px;padding:2px 16px 0;font-size:1rem;border-radius:11px}
+.btn.small{min-height:44px;padding:2px 16px 0;font-size:min(1rem,5vw);border-radius:11px}
 @media (hover:hover){ .btn.volt:hover{background:#E4FF6B} .btn.ink:hover{background:#262B1B} .btn.line:hover{background:var(--chalk);border-color:var(--chalk);color:var(--ink)} }
 
 /* ---- top bar ---- */
@@ -46,7 +46,7 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 .bar[data-on=night]{background:var(--night)} .bar[data-on=chalk]{background:var(--chalk);color:var(--ink)} .bar[data-on=lime]{background:var(--lime);color:var(--ink)}
 .bar:not([data-on=film])::before{opacity:0}
 .bar[data-on=lime] .btn.volt{background:var(--ink);color:var(--lime)}
-.logo{display:flex;align-items:center;gap:9px;margin-right:auto;min-height:44px;font-weight:750;font-size:1.32rem;letter-spacing:-.02em;text-decoration:none}
+.logo{display:flex;align-items:center;gap:9px;margin-right:auto;min-height:44px;font-weight:750;font-size:min(1.32rem,6.6vw);letter-spacing:-.02em;text-decoration:none}
 .logo span{padding-top:3px}.logo img{border-radius:8px}
 .nav,.ask{display:none}
 .burger{width:44px;height:44px;position:relative}
@@ -91,15 +91,15 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 .js .leaf.l{clip-path:inset(0 calc(50% + 3px) 0 0)}.leaf.r{clip-path:inset(0 0 0 calc(50% + 3px))}
 
 .mat{position:absolute;inset:auto 0 0;padding:0 var(--pad) calc(var(--under) + 16px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:13px;text-align:center}
-.mat .lead{font-size:1rem;line-height:1.36;max-width:32em;text-wrap:balance}
+.mat .lead{font-size:min(1rem,5vw);line-height:1.36;max-width:32em;text-wrap:balance}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:430px}
 .acts .volt{flex:1}
-.mat .fine{font-size:.875rem}
+.mat .fine{font-size:min(.875rem,4.4vw)}.mat .btn{font-size:min(1.0938rem,5.5vw)}
 .acts .chat{width:54px;padding:3px 0 0;flex:none}.acts .chat span{display:none}
 .finger{position:absolute;left:0;top:0;width:var(--fb,52px);height:var(--fb,52px);margin:calc(var(--fb,52px)/-2) 0 0 calc(var(--fb,52px)/-2);display:grid;justify-items:center;align-content:center}
 .finger i{width:var(--rg,22px);height:var(--rg,22px);border-radius:50%;box-shadow:0 0 0 2px var(--lime);animation:ring 1.7s infinite}
 /* the words "Walk in" are a real button: filled, with a wave around it and a small nod, on phones and on computers. --dx keeps it inside a narrow screen */
-.finger span{position:absolute;top:calc(100% + 1px);translate:var(--dx,0px);min-width:4.7em;padding:.62em .8em .5em;border-radius:99px;background:var(--lime);color:var(--ink);text-align:center;font-size:clamp(.9375rem,calc(var(--fb,52px)*.21),1.25rem);line-height:1;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:nod 1.7s ease-in-out infinite}
+.finger span{position:absolute;top:calc(100% + 1px);translate:var(--dx,0px);min-width:4.7em;padding:.62em .8em .5em;border-radius:99px;background:var(--lime);color:var(--ink);text-align:center;font-size:clamp(min(.9375rem,4.4vw),calc(var(--fb,52px)*.21),1.25rem);line-height:1;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:nod 1.7s ease-in-out infinite}
 .finger span::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--lime);pointer-events:none;animation:pill 1.7s ease-out infinite}
 .finger.go span::before,.finger.go span{animation:none}.finger.go span::before{opacity:0}
 .finger:active span{scale:.95}
@@ -108,14 +108,17 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 @media (hover:hover){ .finger:hover span{background:#E4FF6B} }
 @keyframes pill{0%{transform:none;opacity:.9}75%,100%{transform:scale(1.28,1.7);opacity:0}}
 @keyframes nod{0%,100%{transform:none}50%{transform:translateY(-4px)}}
+/* while the film is on its way: what is happening, and how far it is */
+.finger.load span{white-space:pre-line;width:auto;min-width:4.7em;padding:.5em .6em .38em;border-radius:15px;font-size:clamp(min(.8125rem,3.8vw),calc(var(--fb,52px)*.17),1.0625rem);line-height:1.12}
+@media (max-width:345px){ .finger.load span{min-width:0;font-size:.75rem;padding:.5em .5em .36em;border-radius:12px} }
 .finger.go i{background:var(--lime);animation:none;box-shadow:0 0 34px 12px rgba(210,242,75,.6)}
 /* while the pictures arrive, the ring of the machine fills; when it is full the doors open */
 .finger.load i{position:relative;animation:none;box-shadow:0 0 0 2px rgba(210,242,75,.26)}
 .finger.load i::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--lime) calc(var(--load,0)*360deg),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.4px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.4px))}
 @keyframes ring{0%{box-shadow:0 0 0 2.5px var(--lime),0 0 0 3px rgba(210,242,75,.8)}70%,100%{box-shadow:0 0 0 2.5px var(--lime),0 0 0 26px rgba(210,242,75,0)}}
 
-.say{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--under) + 30px);opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .32s,transform .5s var(--out),visibility 0s .32s}
-.say.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .6s var(--out),visibility 0s}
+.say{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--under) + 30px);opacity:0;pointer-events:none;transform:translateY(22px);transition:opacity .32s,transform .5s var(--out)}   /* only see-through, not hidden: a screen reader reads every sentence of the film */
+.say.on{opacity:1;pointer-events:auto;transform:none;transition:opacity .4s,transform .6s var(--out)}
 .say h2{font-size:clamp(2.6rem,min(13.6vw,17vh),7.6rem)}
 .onward{position:absolute;right:var(--pad);bottom:calc(var(--under) + 10px);z-index:5;width:68px;height:68px;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:50%;background:var(--lime);color:var(--ink);font-weight:750;font-size:1rem;line-height:1;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s,background-color .25s,color .25s}
 /* "Next": filled, with a wave around it, so that everybody sees that it can be tapped */
@@ -131,18 +134,18 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 .say:is([data-a='87'],[data-a='134']) p{padding-right:88px}
 .say p{margin-top:15px;max-width:30em;text-wrap:pretty}
 @media (min-aspect-ratio:9/10){ .say h2{font-size:clamp(2.3rem,min(7.2vw,17vh),7.6rem);max-width:44vw} }   /* wide film: the words end before the middle, where the muscle labels and the phone are */
-.tag{position:absolute;left:0;top:0;display:flex;align-items:center;font-weight:700;font-size:.9688rem;line-height:1;opacity:0;transition:opacity .3s;white-space:nowrap;will-change:transform;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.tag{position:absolute;left:0;top:0;display:flex;align-items:center;font-weight:700;font-size:min(.9688rem,4.85vw);line-height:1;opacity:0;transition:opacity .3s;white-space:nowrap;will-change:transform;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .tag.on{opacity:1}
 .tag i{width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--orange);margin:0 8px 0 -6px;position:relative}
 .tag i::after{content:'';position:absolute;left:19px;top:5.500px;width:26px;height:2px;background:#fff}
 .tag i{margin-right:44px}
 
 .lime{position:absolute;inset:0;background:var(--lime);visibility:hidden}
-.tell{position:absolute;inset:calc(var(--bar) + 12px) var(--pad) auto;color:var(--ink);visibility:hidden}
-.tell.on{visibility:visible}
-.step{position:absolute;inset:0 0 auto;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .22s,transform .3s ease-in,visibility 0s .22s}
+.tell{position:absolute;inset:calc(var(--bar) + 12px) var(--pad) auto;color:var(--ink);pointer-events:none}
+.tell.on{pointer-events:auto}.tell:not(.on) .picks{visibility:hidden}
+.step{position:absolute;inset:0 0 auto;opacity:0;pointer-events:none;transform:translateY(26px);transition:opacity .22s,transform .3s ease-in}
 .step.past{transform:translateY(-26px)}
-.step.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s .12s,transform .6s var(--out) .1s,visibility 0s .1s}
+.step.on{opacity:1;pointer-events:auto;transform:none;transition:opacity .4s .12s,transform .6s var(--out) .1s}
 .step h2{font-size:clamp(2.75rem,12.2vw,7.4rem)}
 .step p{margin-top:12px;max-width:29em;line-height:1.4;text-wrap:pretty}
 .picks{display:none}
@@ -176,6 +179,7 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
   .mat .lead,.mat .fine{display:none}.end .mat .lead{display:block;max-width:none;font-size:.9375rem}
   .btn{min-height:48px}.say{bottom:calc(var(--under) + 18px)}.say p{margin-top:8px}.step p{margin-top:10px}
   .step h2{font-size:clamp(1.9rem,min(6.2vw,13.5vh),3.6rem)}
+  .say:is([data-a='87'],[data-a='134']) p{padding-right:0}.say h2{max-width:30vw;font-size:clamp(1.8rem,min(5.4vw,14.5vh),3.4rem)}.say p{max-width:33vw;font-size:.9375rem;line-height:1.35}
 }
 
 /* ---- sections ---- */
@@ -231,8 +235,8 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 /* door */
 .door{padding:0}
 .door-words{padding-bottom:26px}
-.gate{position:relative;height:clamp(612px,calc(100vh - var(--bar)),860px);overflow:hidden;overflow:clip;isolation:isolate}
-@supports (height:100svh){ .gate{height:clamp(612px,calc(100svh - var(--bar)),860px)} }
+.gate{position:relative;height:clamp(38.25rem,calc(100vh - var(--bar)),53.75rem);overflow:hidden;overflow:clip;isolation:isolate}
+@supports (height:100svh){ .gate{height:clamp(38.25rem,calc(100svh - var(--bar)),53.75rem)} }
 .gate canvas{position:absolute;inset:0;width:100%;height:100%}
 .gate::before{content:'';position:absolute;inset:0 0 auto;height:110px;z-index:1;background:linear-gradient(var(--night),transparent)}
 .gate::after{content:'';position:absolute;inset:auto 0 0;height:350px;z-index:1;background:linear-gradient(transparent,var(--night) 82%)}
@@ -262,9 +266,9 @@ h3{font-size:1.32em;line-height:1.12;font-weight:750;font-stretch:92%;font-varia
 }
 
 /* languages */
-.tongues{display:grid;gap:34px}
+.tongues{display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
 .words{display:grid;justify-items:start;margin-left:-3px}
-.words button{font-size:clamp(3.2rem,16.500vw,9rem);line-height:1.06;font-weight:400;font-variation-settings:'wdth' 75,'wght' 400;letter-spacing:-.02em;text-align:left;color:#8B907E;padding:3px;transition:color .25s,font-variation-settings .5s var(--out)}
+.words button{font-size:clamp(min(3.2rem,16vw),16.500vw,9rem);line-height:1.06;font-weight:400;font-variation-settings:'wdth' 75,'wght' 400;letter-spacing:-.02em;text-align:left;color:#83887A;padding:3px;transition:color .25s,font-variation-settings .5s var(--out)}
 .words button[lang=kn]{padding-bottom:.17em}   /* room for the small letters below the line */
 .words button[aria-checked=true]{color:var(--ink);font-weight:800;font-variation-settings:'wdth' 90,'wght' 800}
 .note{background:#fff;border-radius:4px 20px 20px 20px;padding:18px 20px 15px;box-shadow:0 12px 34px rgba(20,23,15,.11);margin-top:26px;max-width:29em;display:grid;gap:11px;line-height:1.42;min-height:300px;align-content:start}
@@ -361,3 +365,5 @@ html:not(.js) .tell{position:relative;inset:auto;height:auto;visibility:visible;
 html:not(.js) :is(.finger,.tag,.lime,.phone,.lifts,.gate,.picker,.plate,.sum,.picks,.film,.try,.tabs){display:none}
 /* links inside a sentence: the thumb gets 44 px, the words stay where they are */
 @media (pointer:coarse){ main p a:not(.btn),.foot p a{padding-block:13px} .foot nav a{padding:14px 6px 11px;margin-inline:-6px;min-width:44px} }
+/* strong contrast (Windows and Android): the system picks the colours, here only what would vanish otherwise */
+@media (forced-colors:active){ .paint{forced-color-adjust:none}.burger i{background:ButtonText}.finger i{border:2px solid}.picker button,.foods button,.gate button{border:1px solid ButtonText}:is(.picker,.foods,.words) :is([aria-pressed=true],[aria-checked=true],[aria-selected=true]){forced-color-adjust:none;background:Highlight;color:HighlightText} }
