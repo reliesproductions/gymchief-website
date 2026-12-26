@@ -157,10 +157,10 @@ jobs.push(dt => {
   let f = frameAt(ys); if (still) f = STOPS.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a);
   const walking = more;
   if (run || still) { shown = f; pull = 0; more ||= !!run; }
-  else if (more) { if (life && Math.abs(pose - POSE) > 1.2) { shown = STAND; pull = STAND - f; } else { pull *= Math.exp(-dt / 90); if (Math.abs(pull) < .02) pull = 0; shown = f + pull; } }
+  else if (more) { if (life && !led && Math.abs(pose - POSE) > 1.2) { shown = STAND; pull = STAND - f; } else { pull *= Math.exp(-dt / 90); if (Math.abs(pull) < .02) pull = 0; shown = f + pull; } }
   else { const goal = Math.abs(f - STAND) < 3.5 && ready() ? STAND : reel.near(Math.round(f)); shown += (goal - shown) * (1 - Math.exp(-dt / 70)); if (Math.abs(goal - shown) < .02) shown = goal; else more = true; pull = shown - f; }
   const pps = Math.abs(shown - was) / dt * 1000; was = shown; fast += (pps - fast) * .2;                    /* pictures a second: a quick swipe needs no pictures in between */
-  if (half) { if ((walking || run || led) && ys < FILM + LIME && fast < 26 && shown > T.half[0] - 18 && shown < T.half[0] + half.n + 1) half.look(halfEye, clamp(shown - T.half[0], 0, half.n - 1)); else half.rest(halfEye); }
+  if (half) { if ((walking || run || tour) && ys < FILM + LIME && fast < 26 && shown > T.half[0] - 18 && shown < T.half[0] + half.n + 1) half.look(halfEye, clamp(shown - T.half[0], 0, half.n - 1)); else half.rest(halfEye); }
   const p = clamp((ys - FILM) / LIME), shut = 1 - soft(shown / 25), oy = mix(oyMid, oyHero, shut); ox = mix(oxMid, oxHero, shut);
   drawnOy = oy;
   /* the picture */
@@ -198,15 +198,19 @@ jobs.push(dt => {
 /* The camera stops beside the athlete, but he never freezes: he goes on slowly while you read.
    When you walk on, he first comes back (in a wink) to the position he has in the film, then the picture follows your finger again */
 const STAND = 100, SLOW = 5600, POSE = 24.5;                             /* picture where the camera stops; one slow repetition in thousandths of a second; his position in that picture (0 = squat, 46 = arms up) */
-let life = 0, pose = POSE, turn = 0, lived = 0, ease = 0, pull = 0 /* how far the picture still is behind the finger */;
+let gait = 1, life = 0, pose = POSE, turn = 0, lived = 0, ease = 0, pull = 0 /* how far the picture still is behind the finger */;
 const ready = () => !!man && man.got === man.n, HOME = Math.acos(1 - POSE / 23);
 function goOn(dt, walking) {
   if (!ready() || Math.abs(shown - STAND) > .5) { if (life) { man?.rest(manEye); fine?.rest(fineEye); } life = 0; return false; }
-  if (!life) { life = 1; lived = ease = 0; pose = POSE; turn = eye.dir < 0 ? HOME : 2 * Math.PI - HOME; }                  /* he goes on in the direction in which the film moved him */
-  if (!walking && Math.abs(shown - STAND) < .004) {
+  if (!life) { life = 1; lived = 0; ease = run ? 1 : 0; gait = run ? .2 : 1; pose = POSE; turn = eye.dir < 0 ? HOME : 2 * Math.PI - HOME; }                  /* he goes on in the direction in which the film moved him */
+  const bye = tour && tour.t < 0 && tour.bye;                               /* the camera wants to go on: he finishes his repetition a little slower, up to the position he has in the film; after a tap on "Next" he glides there at once */
+  if (bye === 'now') { const g = tour.glide ||= { t: 0, from: pose, ms: 250 + 30 * Math.abs(POSE - pose) }, u = clamp((g.t += dt) / g.ms); pose = mix(g.from, POSE, u * u * (3 - 2 * u)); if (u === 1) tour.off = true; }
+  else if (!walking && Math.abs(shown - STAND) < .004) {
     if (!menu.hidden || (lived > 60000 && Math.abs(pose - POSE) < .5)) return false;                                      /* a minute is enough, then the phone can rest */
-    ease = Math.min(1, ease + dt / 1100); turn += dt / SLOW * 2 * Math.PI * ease * ease * (3 - 2 * ease); lived += dt; pose = 23 - 23 * Math.cos(turn);
-  } else { pose += (POSE - pose) * (1 - Math.exp(-dt / 45)); turn = Math.sin(turn) > 0 ? HOME : 2 * Math.PI - HOME; ease = 0; }
+    ease = Math.min(1, ease + dt / 1100); const left = 2 * Math.PI - ((turn + HOME) % (2 * Math.PI)); gait += ((bye ? mix(PACE, 1, clamp(left / 1.1)) : 1) - gait) * (1 - Math.exp(-dt / (bye ? 120 : 450)));
+    let d = dt / SLOW * 2 * Math.PI * ease * ease * (3 - 2 * ease) * gait; if (bye && d >= left) { d = left; tour.off = true; } turn += d; lived += dt; pose = 23 - 23 * Math.cos(turn);
+  } else { const p = POSE - (shown - STAND) * 46 / 15; pose = run || tour?.t >= 0 ? p : pose + (POSE - pose) * (1 - Math.exp(-dt / 45));      /* he and the film move together while one fades into the other */
+    turn = Math.sin(turn) > 0 ? HOME : 2 * Math.PI - HOME; ease = run ? 1 : 0; }
   man.look(manEye, pose); fine?.look(fineEye, pose - .5); return true;
 }
 function drawMan() {
@@ -223,9 +227,14 @@ function drawMan() {
 /* ---------- the walk starts by itself ----------
    Only when everything it needs has arrived. The doors open, you walk in at an even pace and stand beside the athlete; he moves at a natural speed all the time.
    It is real scrolling, so whoever touches the screen, turns the wheel or presses a key takes over at exactly this place. */
-const RUN = [[0, 0], [600, 1.4], [2800, 26], [4300, 46], [6700, 78], [7900, 92], [9000, STAND]];          /* thousandths of a second, place in the film. 30 pictures are one whole repetition: about 2.3 seconds, a natural speed (owner, 25 Dec 2026; before that .75) */
-const RV = RUN.map(([t, f], i) => { if (!i) return 0; const [s, e] = RUN[i - 1], a = (f - e) / (t - s); if (i === RUN.length - 1) return 0; const [u, g] = RUN[i + 1], b = (g - f) / (u - t); return 2 * a * b / (a + b); });
-function runAt(t) { let i = 0; while (i < RUN.length - 2 && t > RUN[i + 1][0]) i++; const [a, p] = RUN[i], [b, q] = RUN[i + 1], h = b - a, u = clamp((t - a) / h), v = u * u, w = v * u; return (2 * w - 3 * v + 1) * p + (w - 2 * v + u) * h * RV[i] + (3 * v - 2 * w) * q + (w - v) * h * RV[i + 1]; }
+const RUN = [[0, 0], [800, 1.6], [3000, 18], [8800, 77], [10300, 91], [11700, STAND]];          /* thousandths of a second, place in the film. 30 pictures are one whole repetition: about 3 seconds, calm and even from the first gap in the doors on (owner, 25 Dec 2026; before that 2.2) */
+/* a smooth curve through such a list; v0 = speed at its beginning */
+const curve = (K, v0 = 0, v1 = 0) => {
+  const V = K.map(([t, f], i) => { if (!i) return v0; const [s, e] = K[i - 1], a = (f - e) / (t - s); if (i === K.length - 1) return v1; const [u, g] = K[i + 1], b = (g - f) / (u - t); return 2 * a * b / (a + b); });
+  return t => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const [a, p] = K[i], [b, q] = K[i + 1], h = b - a, u = clamp((t - a) / h), v = u * u, w = v * u; return (2 * w - 3 * v + 1) * p + (w - 2 * v + u) * h * V[i] + (3 * v - 2 * w) * q + (w - v) * h * V[i + 1]; };
+}, GAIT = 23 * 2 * Math.PI / SLOW * Math.sin(HOME) * 15 / 46 /* pictures of the film in a thousandth of a second that are as fast as his slow repetition */, runAt = curve(RUN, 0, .2 * GAIT);
+/* from the athlete on to the counter: begins at the speed he has just then (.35 of his slow repetition), so neither he nor the camera makes a jump */
+const PACE = .35, OUT = [[0, STAND], [1300, 105.6], [5300, 142], [6500, 147]], outAt = curve(OUT, PACE * GAIT);
 let run = null, taken = false;                                                                              /* taken = the visitor walks by himself */
 function startRun() {
   if (run || still) return; const y = scrollY - spots.get(walk)[0]; let t = 0; while (t < RUN[RUN.length - 1][0] - 200 && yOf(runAt(t)) < y) t += 16;                  /* begins where the page stands */
@@ -265,19 +274,25 @@ async function byItself(lit) {
    After the athlete: the counter, then the phone with every screen of the app. At every stop there is time to read. Same rule as before: the visitor is always first.
    A finger that only rests on the screen makes it wait; swiping, the wheel, a key, the menu or any button ends it for good. */
 let tour = null, finger1 = false;
-const places = () => [[yOf(147), 3600, 5600], [FILM + LIME + STEP * .2, 3800, 4200], ...[1.2, 1.75, 2.2, 3.2, 4.2].map((s, i) => [FILM + LIME + STEP * s, i === 1 ? 700 : 1000, i === 1 ? 2600 : 5400])];       /* where to, time of the way, time to read before it */
-function startTour(at) {                                                                                      /* at = place where the visitor let go; without it: beside the athlete */
+const places = () => [[yOf(147), 6200, 4200], [FILM + LIME + STEP * .2, 3800, 4200], ...[1.2, 1.75, 2.2, 3.2, 4.2].map((s, i) => [FILM + LIME + STEP * s, i === 1 ? 700 : 1000, i === 1 ? 2600 : 5400])];       /* where to, time of the way, time to read before it */
+function startTour(at, only) {                                                                                      /* at = place where the visitor let go; without it: beside the athlete */
   if (still) return; const list = places(), i = at === undefined ? 0 : list.findIndex(p => p[0] > at + 40); if (i < 0) return; pics(); let wait = list[0][2], k = 1;
   if (at !== undefined) { const a = i ? list[i - 1][0] : yOf(STAND); k = clamp((list[i][0] - at) / (list[i][0] - a), .3, 1); wait = at > FILM + LIME * .72 ? 3600 : at > yOf(134) && at < yOf(157) ? 2400 : 0; }         /* time to read what he stopped at */
-  const me = tour = { i, list, wait, k, t: -1, from: 0, y: 0, v: 0, set: scrollY, reel, all: false }; reel.loading?.then(() => { me.all = true; }); wake();
+  const me = tour = { i, list, wait, k, t: -1, from: 0, y: 0, v: 0, set: scrollY, reel, all: false, only, bye: only ? 'now' : false, off: false }; if (only) me.wait = 0; reel.loading?.then(() => { me.all = true; }); wake();
 }
 function stepTour(dt) {
   const me = tour; if (!menu.hidden || reel !== me.reel || Math.abs(scrollY - me.set) > 3) { tour = null; return true; }               /* somebody else moved the page, or the phone was turned */
-  if (finger1) me.wait = Math.max(me.wait, 900);
-  else if (me.t < 0) { me.wait -= dt; if (me.wait <= 0 && (me.all || me.wait < -15000)) { me.t = 0; me.from = me.y = scrollY - spots.get(walk)[0]; me.list = places(); } }        /* waits for the finer pictures, but not for ever */
+  if (finger1 && me.t < 0) { me.wait = Math.max(me.wait, 900); me.off = false; if (me.bye === 'soon') me.bye = false; }
+  else if (finger1) me.wait = Math.max(me.wait, 900);
+  else if (me.t < 0) {
+    me.wait -= dt; if (me.wait <= 0 && (me.all || me.only || me.wait < -15000)) {
+      const here = !me.i && life && Math.abs(shown - STAND) < .01; if (here && !me.off) { me.bye ||= 'soon'; return true; }                                /* beside the athlete: he finishes first */
+      me.t = 0; me.from = me.y = scrollY - spots.get(walk)[0]; me.list = places(); me.out = here;
+    }
+  }        /* waits for the finer pictures, but not for ever */
   else {
-    const [to, ms] = me.list[me.i], u = clamp((me.t += dt) / (ms * me.k)), y = mix(me.from, to, .5 - Math.cos(Math.PI * u) / 2); me.v = (frameAt(y) - frameAt(me.y)) / dt; me.y = y; scrollTo(0, spots.get(walk)[0] + y); me.set = scrollY;
-    if (u === 1) { me.t = -1; me.k = 1; if (++me.i === me.list.length) tour = null; else me.wait = me.list[me.i][2]; }
+    const [to, ms] = me.list[me.i], u = clamp((me.t += dt) / (me.out ? OUT.at(-1)[0] : ms * me.k)), e = .5 - Math.cos(Math.PI * u) / 2, y = me.out ? yOf(outAt(me.t)) : me.i ? mix(me.from, to, e) : yOf(mix(frameAt(me.from), 147, e)); me.v = (frameAt(y) - frameAt(me.y)) / dt; me.y = y; scrollTo(0, spots.get(walk)[0] + y); me.set = scrollY;
+    if (u === 1) { me.t = -1; me.k = 1; me.out = me.bye = me.off = false; if (++me.i === me.list.length || me.only) tour = null; else me.wait = me.list[me.i][2]; }
   }
   return true;
 }
@@ -310,6 +325,7 @@ finger.addEventListener('click', () => { buzz(18); if (still) go(walkTop() + yOf
 /* the button "Next": always to the next stop, after the last screen of the app to the workouts */
 onward.addEventListener('click', () => {
   buzz(10); const y = scrollY - walkTop(), next = [[yOf(147), 3000], [FILM + LIME + STEP * .2, 2600], ...[1, 2, 3, 4].map(i => [FILM + LIME + STEP * (i + .2), 700]), [$('#workouts').getBoundingClientRect().top + scrollY - walkTop(), 1100]].find(([to]) => to > y + 30);
+  if (next && !still && life && Math.abs(shown - STAND) < 3) return startTour(undefined, true);                /* beside the athlete: the same smooth way as the film itself */
   if (next) go(walkTop() + next[0], next[1]);
 });
 picks.forEach((b, i) => b.addEventListener('click', () => go(walkTop() + FILM + LIME + STEP * (i + .2), 700)));
