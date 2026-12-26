@@ -10,7 +10,7 @@ class Reel {
   load() {
     return this.loading ||= (async () => {
       for (const p of this.parts) {
-        if (p >= this.first) { this.isReady(); await Reel.moved; if (!Reel.whole) await this.watched(); }      /* the rest only for visitors who walk, and only while they are looking at the film */
+        if (p >= this.first) { this.isReady(); await Reel.moved; await this.watched(); }      /* the rest only for visitors who walk, and only while they are looking at the film */
         if (this.count.length && !this.count[p]) continue;
         if (this.tooMuch(p)) continue;                            /* measured, not guessed: on a slow line the finest parts are left out and the page stays light */
         /* a line that breaks off (lift, train) comes back: wait longer every time, or until the phone says it is online again */
@@ -73,7 +73,7 @@ class Reel {
       const c = Math.round(e.at + e.lead);
       for (let d = -e.keep; d <= e.keep; d++) {
         let i = c + d; if (this.wrap) i = (i % this.n + this.n) % this.n; else if (i < 0 || i >= this.n) continue;
-        if (!this.raw[i] || this.pic.has(i) || this.busy.has(i) || i % (e.step || 1)) continue;
+        if (!this.raw[i] || this.pic.has(i) || this.busy.has(i) || i % (e.step || 1) || this.gap(i, Math.round(e.at)) > e.keep) continue;
         const ahead = d * e.dir >= 0, k = Math.abs(d) * (ahead ? 1 : 2.6); if (k > e.keep) continue;
         if (k < cost) { cost = k; best = i; }
       }
@@ -85,10 +85,10 @@ class Reel {
     if (!this.busy.size && !this.wrap) this.rough();
   }
   async open(i) {
-    this.busy.add(i);
+    this.busy.add(i); const t0 = performance.now();
     try {
       const img = await Reel.unpack(this.blob(i), this.shrink);
-      if (!this.shrink) { this.w = img.width; this.h = img.height; }
+      Reel.cost += (Math.min(400, performance.now() - t0) - Reel.cost) * .15; if (!this.shrink) { this.w = img.width; this.h = img.height; }
       this.pic.set(i, img); this.trim(); for (const e of this.eyes) if (e.on) e.onpic?.(i);
     } catch (e) { this.raw[i] = null; }
     this.busy.delete(i); this.pump();
@@ -136,7 +136,7 @@ class Reel {
       return m ? a < .5 ? this.blend(ctx, p, m, a * 2, x, y, w, h) : this.blend(ctx, m, q, a * 2 - 1, x, y, w, h) : this.blend(ctx, p, q, a, x, y, w, h), at;
     }
     /* pictures in between are missing (slow line, small phone): melt over the gap instead of jumping, but never while the doors move */
-    if (melt && !this.wrap && at > 27 && !this.pic.has(near)) {
+    if (melt && !this.wrap && at > 27 && !(this.pic.has(i) && this.pic.has(j))) {
       let lo = i, hi = i + 1; while (lo > i - 5 && !this.pic.has(lo)) lo--; while (hi < i + 5 && !this.pic.has(hi)) hi++;
       if (this.pic.has(lo) && this.pic.has(hi)) return this.blend(ctx, this.pic.get(lo), this.pic.get(hi), (at - lo) / (hi - lo), x, y, w, h), at;
     }
@@ -148,4 +148,5 @@ Reel.pic = u => new Blob([u], { type: u[4] === 102 && u[5] === 116 ? 'image/avif
 Reel.ext = document.documentElement.dataset.film || '.json';
 /* the same pictures are here twice: AVIF (about 40 % smaller) for every browser that can read it, WebP for the older ones */
 Reel.avif = /[?&]webp/.test(location.search) ? false : (() => { const i = new Image(); i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGGbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAACxpbG9jAAAAAEQAAAIAAQAAAAEAAAG/AAAAGgACAAAAAQAAAa4AAAARAAAAQmlpbmYAAAAAAAIAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAABppbmZlAgAAAAACAABhdjAxQWxwaGEAAAAAGmlyZWYAAAAAAAAADmF1eGwAAgABAAEAAADDaXBycAAAAJ1pcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAAA5waXhpAAAAAAEIAAAADGF2MUOBABwAAAAAOGF1eEMAAAAAdXJuOm1wZWc6bXBlZ0I6Y2ljcDpzeXN0ZW1zOmF1eGlsaWFyeTphbHBoYQAAAAAeaXBtYQAAAAAAAAACAAEEAQKDBAACBAEFhgcAAAAzbWRhdBIACgQYADYVMgcZgEEBABCgEgAKBRgANgQgMg8ZgBBBBAQAALASp2KJs9A='; return i.decode().then(() => i.naturalWidth === 2, () => false); })();
+Reel.cost = 12; Reel.can = () => Reel.slots * 1000 / Math.max(1, Reel.cost);      /* measured: how long this phone needs to unpack a picture, and how many it can do a second */
 Reel.slots = 2;                                                 /* two pictures at a time until the visitor moves, then four */

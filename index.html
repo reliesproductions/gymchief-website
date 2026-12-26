@@ -28,6 +28,19 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&amp;display=swap&amp;text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%A9%C2%B7%C3%97%E2%80%93%E2%80%94%E2%80%98%E2%80%99%E2%80%9C%E2%80%9D%E2%80%A6%E2%82%B9%E2%86%92" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/site.css?v=93380b4d">
 <script>if(!self.operamini)document.documentElement.className='js'</script>
+<style>
+/* the loading band under the top bar */
+.wait{position:absolute;z-index:4;top:calc(var(--bar) + 10px);left:50%;width:min(430px,calc(100% - 2*var(--pad)));padding:11px 15px 13px;border-radius:14px;background:rgba(18,19,14,.86);color:var(--chalk);translate:-50% 0;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;pointer-events:none}
+.wait.on{opacity:1;visibility:visible;transition:opacity .35s .5s,visibility 0s .5s}
+.wait p{display:flex;justify-content:space-between;gap:12px;font-size:min(1rem,4.4vw);line-height:1.25}.wait b{font-weight:560}.wait span{font-weight:750;color:var(--lime);font-variant-numeric:tabular-nums}
+.wait i{display:block;position:relative;height:5px;margin-top:8px;border-radius:9px;background:rgba(244,244,239,.18);overflow:hidden}
+.wait u{position:absolute;inset:0;border-radius:9px;background:var(--lime);transform-origin:0 0;transform:scaleX(var(--load,0));transition:transform .5s linear}
+.wait i::after{content:'';position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:sweep 1.4s linear infinite}
+.wait.hey{animation:hey .45s var(--out)}
+@media (max-height:640px) and (max-width:700px){ .wait{top:calc(var(--bar) + 1px);padding:7px 12px 8px}.wait i{margin-top:5px;height:4px} }
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@keyframes hey{0%,100%{transform:none}35%{transform:scale(1.05)}}
+</style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to the app</a>
@@ -260,8 +273,8 @@
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 <script src="assets/tracks.js?v=23bf2ac7" onerror="document.documentElement.classList.remove('js')"></script>
-<script src="assets/reel.js?v=8ae3e49b" onerror="document.documentElement.classList.remove('js')"></script>
-<script src="assets/site.js?v=a6fd1451" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="assets/reel.js?v=bf9aeaed" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="assets/site.js?v=23c262c4" onerror="document.documentElement.classList.remove('js')"></script>
 <!-- very old browsers that cannot run the scripts get the plain page -->
 <script>if(!window.GC)document.documentElement.className=''</script>
 </body>
